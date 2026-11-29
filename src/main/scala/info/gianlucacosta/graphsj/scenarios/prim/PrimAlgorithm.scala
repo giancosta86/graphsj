@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.prim
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.graphsj.scenarios.classic.{ClassicAlgorithm, ClassicAlgorithmStepOutcome, Conclude, GoOn, Interrupt}
+import info.gianlucacosta.graphsj.scenarios.classic.{ClassicAlgorithm, ClassicAlgorithmStepOutcome, Conclude, GoOn, Cancel}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 
 import scala.language.implicitConversions
@@ -24,10 +24,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     _
 
   var treeVertexes: Set[V] =
-    _
+    Set()
 
   var treeEdges: Set[L] =
-    _
+    Set()
 
   var fringe: List[V] =
     _
@@ -73,7 +73,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
         GoOn(graph)
       case None =>
-        Interrupt(graph)
+        Cancel(graph)
     }
   }
 

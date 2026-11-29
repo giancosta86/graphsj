@@ -43,7 +43,9 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
           handleMainStep(stepIndex, graph, console)
       }
 
-    if (stepOutcome.conclusionReached) {
+    if (!stepOutcome.canProceed) {
+      handleCancellation(stepIndex, graph, console)
+    } else if (stepOutcome.conclusionReached) {
       handleConclusion(stepIndex, graph, console)
     }
 
@@ -119,6 +121,14 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     mainStepOutcome
   }
 
+  private def handleCancellation(stepIndex: Int, graph: VisualGraph, console: OutputConsole): Unit = {
+    console.writeln()
+    console.writeln("*** ALGORITHM STOPPED ***")
+
+    onCancellation(stepIndex, graph.downcast, console)
+  }
+
+
   private def handleConclusion(stepIndex: Int, graph: VisualGraph, console: OutputConsole): Unit = {
     _conclusionReached =
       true
@@ -192,6 +202,8 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         console.writeln(s"* ${vertex.name} --> ${vertex.label}")
       })
   }
+
+  protected def onCancellation(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 
   protected def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 

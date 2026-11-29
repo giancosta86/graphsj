@@ -43,7 +43,7 @@ case class Conclude[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
     true
 }
 
-case class Interrupt[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
+case class Cancel[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
   graph: Graph[V, L]
 ) extends ClassicAlgorithmStepOutcome[V, L] {
   override val canProceed: Boolean =
