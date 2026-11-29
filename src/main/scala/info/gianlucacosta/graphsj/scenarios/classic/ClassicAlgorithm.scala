@@ -52,7 +52,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
   private def handleInitStep(graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val runtimeGraph: G =
-      createRuntimeGraph(graph.asInstanceOf[DesignG])
+      createRuntimeGraph(graph.downcast)
 
     checkRequirements(runtimeGraph)
 
@@ -99,7 +99,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     }
 
     val mainStepOutcome =
-      onMainStep(stepIndex, graph.asInstanceOf[G], console)
+      onMainStep(stepIndex, graph.downcast, console)
 
     if (mainStepOutcome.canProceed && verbose) {
       val virtualConsole =
@@ -123,12 +123,12 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     _conclusionReached =
       true
 
-    onConclusion(stepIndex, graph.asInstanceOf[G], console)
+    onConclusion(stepIndex, graph.downcast, console)
 
     val virtualConsole =
       new BufferedOutputConsole
 
-    printConclusion(stepIndex, graph.asInstanceOf[G], virtualConsole)
+    printConclusion(stepIndex, graph.downcast, virtualConsole)
 
     virtualConsole.withNonEmptyText(text => {
       console.writeHeader("Conclusion")
