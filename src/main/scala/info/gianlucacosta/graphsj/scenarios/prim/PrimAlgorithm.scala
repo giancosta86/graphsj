@@ -102,27 +102,17 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   protected override def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
     console.writeln(
       "W",
-      treeVertexes
-        .map(_.name)
-        .toList
-        .sorted
+      treeVertexes.sortedNames
     )
 
     console.writeln(
       "V\\W",
-      (graph.vertexes -- treeVertexes)
-        .map(_.name)
-        .toList
-        .sorted
+      (graph.vertexes -- treeVertexes).sortedNames
     )
 
     console.writeln(
       "E",
-      treeEdges.map(edge =>
-        graph.getAnchorPair(edge)
-          .get
-          .sortedNamePair
-      )
+      treeEdges.toAnchorStrings(graph)
     )
 
     console.writeln()
@@ -194,11 +184,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def printConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
     console.writeln(
       "Branches of the spanning tree",
-       treeEdges.map(edge =>
-         graph.getAnchorPair(edge)
-          .get
-          .sortedNamePair
-        )
+      treeEdges.toAnchorStrings(graph)
     )
 
     console.writeln()
