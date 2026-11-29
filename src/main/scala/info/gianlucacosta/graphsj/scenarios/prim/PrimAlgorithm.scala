@@ -201,12 +201,13 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
         )
     )
 
-    console.writeln();
+    console.writeln()
 
+    //TODO! Remove every ";" from the code!
     console.writeln(
       "Total weight of the spanning tree",
       treeEdges.totalWeight
-    );
+    )
   }
 
   override def partialSolutionVertexes: Set[PrimRuntimeVertex] =

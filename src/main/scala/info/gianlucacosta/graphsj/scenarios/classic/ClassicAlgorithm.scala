@@ -99,6 +99,56 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     initOutcome
   }
 
+  protected def createRuntimeGraph(designGraph: DesignG): G =
+    designGraph
+      .mapWithFacetsTo(
+        targetVertexCreator =
+          designVertex =>
+            createRuntimeVertex(designVertex)
+              .copyFacetsFrom(designVertex),
+        targetLinkCreator =
+          (firstDesignAnchor, secondDesignAnchor, designLink) =>
+            createRuntimeLink(firstDesignAnchor, secondDesignAnchor, designLink)
+              .copyFacetsFrom(designLink)
+      )
+
+  protected def createRuntimeVertex(designVertex: DesignV): V
+
+  protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L
+
+  protected def checkRequirements(graph: G): Unit = {
+    require(
+      graph.nonEmpty,
+      "The graph cannot be empty!"
+    )
+
+    require(
+      graph.isolatedVertexes.isEmpty,
+      "The graph must not have isolated vertexes!"
+    )
+  }
+
+  protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
+
+  protected def printLegend(console: OutputConsole): Unit = {}
+
+  protected def printAfterInit(graph: G, console: OutputConsole): Unit = {
+    printGraphSnapshot(graph, console)
+  }
+
+  protected def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
+    console.writeln("VERTEX LABELS:")
+    console.writeln()
+
+    graph
+      .vertexes
+      .toList
+      .sortBy(_.name)
+      .foreach(vertex => {
+        console.writeln(s"* ${vertex.name} --> ${vertex.label}")
+      })
+  }
+
   private def handleMainStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     if (verbose) {
       console.writeln()
@@ -127,6 +177,12 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     mainStepOutcome
   }
 
+  protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
+
+  protected def printAfterMainStep(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+    printGraphSnapshot(graph, console)
+  }
+
   private def handleCancellation(stepIndex: Int, graph: VisualGraph, console: OutputConsole): Unit = {
     _canceled =
       true
@@ -137,6 +193,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     onCancellation(stepIndex, graph.downcast, console)
   }
 
+  protected def onCancellation(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 
   private def handleConclusion(stepIndex: Int, graph: VisualGraph, console: OutputConsole): Unit = {
     _conclusionReached =
@@ -155,64 +212,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       console.write(text)
     })
   }
-
-  protected def checkRequirements(graph: G): Unit = {
-    require(
-      graph.nonEmpty,
-      "The graph cannot be empty!"
-    )
-
-    require(
-      graph.isolatedVertexes.isEmpty,
-      "The graph must not have isolated vertexes!"
-    )
-  }
-
-  protected def createRuntimeGraph(designGraph: DesignG): G =
-    designGraph
-      .mapWithFacetsTo(
-        targetVertexCreator =
-          designVertex =>
-            createRuntimeVertex(designVertex)
-              .copyFacetsFrom(designVertex),
-        targetLinkCreator =
-          (firstDesignAnchor, secondDesignAnchor, designLink) =>
-            createRuntimeLink(firstDesignAnchor, secondDesignAnchor, designLink)
-              .copyFacetsFrom(designLink)
-      )
-
-  protected def createRuntimeVertex(designVertex: DesignV): V
-
-  protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L
-
-  protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
-
-  protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
-
-  protected def printLegend(console: OutputConsole): Unit = {}
-
-  protected def printAfterInit(graph: G, console: OutputConsole): Unit = {
-    printGraphSnapshot(graph, console)
-  }
-
-  protected def printAfterMainStep(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
-    printGraphSnapshot(graph, console)
-  }
-
-  protected def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
-    console.writeln("VERTEX LABELS:")
-    console.writeln()
-
-    graph
-      .vertexes
-      .toList
-      .sortBy(_.name)
-      .foreach(vertex => {
-        console.writeln(s"* ${vertex.name} --> ${vertex.label}")
-      })
-  }
-
-  protected def onCancellation(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 
   protected def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 
