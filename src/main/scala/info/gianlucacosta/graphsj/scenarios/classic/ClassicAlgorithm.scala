@@ -27,6 +27,12 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   final type G =
     Graph[V, L]
 
+  private var _canceled: Boolean =
+    false
+
+  def canceled: Boolean =
+    _canceled
+
   private var _conclusionReached: Boolean =
     false
 
@@ -122,6 +128,9 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   }
 
   private def handleCancellation(stepIndex: Int, graph: VisualGraph, console: OutputConsole): Unit = {
+    _canceled =
+      true
+
     console.writeln()
     console.writeln("*** ALGORITHM STOPPED ***")
 
