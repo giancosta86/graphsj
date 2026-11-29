@@ -33,10 +33,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     _
 
   var closestTreeVertexByVertex: Map[V, V] =
-    Map[V, V]()
+    Map()
 
   var minDistanceFromTreeByVertex: Map[V, Weight] =
-    Map[V, Weight]()
+    Map()
 
   private var nextTreeVertex: V = _
 
@@ -50,10 +50,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     askForStartVertex(graph) match {
       case Some(startVertex) =>
         treeVertexes =
-          Set[V](startVertex)
+          Set(startVertex)
 
         treeEdges =
-          Set[L]()
+          Set()
 
         fringe = (graph.vertexes - startVertex)
           .toList

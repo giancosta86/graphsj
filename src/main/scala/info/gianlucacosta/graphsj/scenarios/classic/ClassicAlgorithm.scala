@@ -198,16 +198,16 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def printConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 
   def partialSolutionVertexes: Set[V] =
-    Set[V]()
+    Set()
 
   def partialSolutionLinks: Set[L] =
-    Set[L]()
+    Set()
 
   def conclusionVertexes: Set[V] =
-    Set[V]()
+    Set()
 
   def conclusionLinks: Set[L] =
-    Set[L]()
+    Set()
 
   protected def askForStartVertex(graph: G): Option[V] = {
     val sortedVertexes: List[V] =
