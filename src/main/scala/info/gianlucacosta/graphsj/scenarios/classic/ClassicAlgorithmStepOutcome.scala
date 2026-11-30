@@ -11,7 +11,7 @@ sealed trait ClassicAlgorithmStepOutcome[V <: ClassicRuntimeVertex, L <: Classic
 
   val conclusionReached: Boolean
 
-  def hasNextStep: Boolean =
+  private def hasNextStep: Boolean =
     canProceed && !conclusionReached
 
   def stepResult: (VisualGraph, Boolean) =
