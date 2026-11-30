@@ -1,6 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.classic
 
-import info.gianlucacosta.eighthbridge.fx.{Styles, VisualGraph}
+import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, Styles, VisualGraph}
+import info.gianlucacosta.graphsj.scenarios.classic.runtime.ClassicRuntimeController
 import info.gianlucacosta.graphsj.sdk.Scenario
 import info.gianlucacosta.helios.desktop.DesktopUtils
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
@@ -47,4 +48,7 @@ abstract class ClassicScenario extends Scenario {
 
   override def runStepsBeforePausing: Int =
     0
+
+  override def createRuntimeController(): GraphCanvasController =
+    new ClassicRuntimeController
 }

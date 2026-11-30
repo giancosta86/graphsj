@@ -22,7 +22,4 @@ class PrimScenario
 
   override def createDesignController(): GraphCanvasController =
     new PrimDesignController
-
-  override def createRuntimeController(): GraphCanvasController =
-    new ClassicRuntimeController
 }
