@@ -11,9 +11,9 @@ trait ClassicVertexNamingController
     override type DesignVertex <:
       ClassicDesignVertex with HasNameSettable
 
-    override protected def createNamedVertex(center: Point2D, vertexName: String): DesignVertex =
+    override protected def createNamedVertex(center: Point2D, name: String): DesignVertex =
       designVertexClass
         .newInstance()
         .setCenter(center)
-        .setName(vertexName)
+        .setName(name)
 }
