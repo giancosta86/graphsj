@@ -1,14 +1,15 @@
 package info.gianlucacosta.graphsj.scenarios.prim
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.graphsj.scenarios.classic.{ClassicAlgorithm, ClassicAlgorithmStepOutcome, Conclude, GoOn, Cancel}
+import info.gianlucacosta.graphsj.scenarios.classic.design.ClassicDesignVertex
+import info.gianlucacosta.graphsj.scenarios.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, Conclude, GoOn}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 
 import scala.language.implicitConversions
 
 class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type DesignV =
-    PrimDesignVertex
+    ClassicDesignVertex
 
   override type DesignL =
     PrimDesignEdge
@@ -39,10 +40,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
   private var nextTreeVertex: V = _
 
-  override protected def createRuntimeVertex(designVertex: PrimDesignVertex): PrimRuntimeVertex =
+  override protected def createRuntimeVertex(designVertex: DesignV): PrimRuntimeVertex =
     new PrimRuntimeVertex(this)
 
-  override protected def createRuntimeLink(firstAnchor: PrimDesignVertex, secondAnchor: PrimDesignVertex, designLink: PrimDesignEdge): PrimRuntimeEdge =
+  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: PrimDesignEdge): PrimRuntimeEdge =
     new PrimRuntimeEdge(this)
 
   override protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[PrimRuntimeVertex, PrimRuntimeEdge] = {

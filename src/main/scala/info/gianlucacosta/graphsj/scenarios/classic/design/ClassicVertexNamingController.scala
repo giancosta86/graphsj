@@ -9,7 +9,7 @@ trait ClassicVertexNamingController
     with CreateVertexWithName
   {
     override type V <:
-      ClassicDesignVertex with HasNameSettable
+      ClassicDesignVertex
 
     override protected def createNamedVertex(center: Point2D, name: String): V =
       vertexClass
