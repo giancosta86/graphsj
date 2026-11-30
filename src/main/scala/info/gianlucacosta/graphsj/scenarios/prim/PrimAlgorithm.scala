@@ -21,10 +21,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type L =
     ClassicRuntimeEdge with ClassicWeightedLink
 
-  var treeVertexes: Set[V] =
+  private var treeVertexes: Set[V] =
     Set()
 
-  var treeEdges: Set[L] =
+  private var treeEdges: Set[L] =
     Set()
 
   def treeWeight: Weight =
@@ -33,11 +33,17 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   private var fringe: List[V] =
     _
 
-  var closestTreeVertexByVertex: Map[V, V] =
+  private var _closestTreeVertexByVertex: Map[V, V] =
     Map()
 
-  var minDistanceFromTreeByVertex: Map[V, Weight] =
+  def closestTreeVertexByVertex: Map[V, V] =
+    _closestTreeVertexByVertex
+
+  private var _minDistanceFromTreeByVertex: Map[V, Weight] =
     Map()
+
+  def minDistanceFromTreeByVertex: Map[V, Weight] =
+    _minDistanceFromTreeByVertex
 
   private var nextTreeVertex: V = _
 
@@ -60,12 +66,12 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
           .toList
           .sortBy(_.name)
 
-        closestTreeVertexByVertex =
+        _closestTreeVertexByVertex =
           fringe
             .map(_ -> startVertex)
             .toMap
 
-        minDistanceFromTreeByVertex =
+        _minDistanceFromTreeByVertex =
           fringe
             .map(vertex =>
               vertex -> graph.getMinWeightBetween(vertex, startVertex)
@@ -126,7 +132,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       fringe
         .map(vertex => {
           val closestTreeVertex =
-            closestTreeVertexByVertex(vertex)
+            _closestTreeVertexByVertex(vertex)
 
           graph.getMinLinkBetween(vertex, closestTreeVertex)
             .map(vertex -> _)
@@ -153,11 +159,11 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       val minDistanceFromNextTreeVertex =
         graph.getMinWeightBetween(vertex, nextTreeVertex)
 
-      if (minDistanceFromNextTreeVertex < minDistanceFromTreeByVertex(vertex)) {
-        closestTreeVertexByVertex +=
+      if (minDistanceFromNextTreeVertex < _minDistanceFromTreeByVertex(vertex)) {
+        _closestTreeVertexByVertex +=
           vertex -> nextTreeVertex
 
-        minDistanceFromTreeByVertex +=
+        _minDistanceFromTreeByVertex +=
           vertex -> minDistanceFromNextTreeVertex
       }
     })
