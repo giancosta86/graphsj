@@ -8,4 +8,3 @@ trait ClassicDesignLink
   extends VisualLink
   with HasSelectedSettable
   with HasHandlesSettable
-  with HasOptionalCustomLabelCenterSettable

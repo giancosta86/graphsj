@@ -9,8 +9,7 @@ abstract class ClassicRuntimeLink(algorithm: ClassicAlgorithm)
   extends VisualLink
   with HasSelectedSettable
   with HasHandlesSettable
-  with HasStyleClasses
-  with HasOptionalCustomLabelCenterSettable {
+  with HasStyleClasses {
   override def styleClasses: Set[String] = {
     if (!algorithm.conclusionReached &&
       algorithm.partialSolutionLinks.contains(this.asInstanceOf[algorithm.L])) {
