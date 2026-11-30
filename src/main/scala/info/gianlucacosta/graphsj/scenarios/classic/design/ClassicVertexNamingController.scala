@@ -8,12 +8,8 @@ trait ClassicVertexNamingController
   extends ClassicDesignController
     with CreateVertexWithName
   {
-    override type V <:
-      ClassicDesignVertex
-
-    override protected def createNamedVertex(center: Point2D, name: String): V =
-      vertexClass
-        .newInstance()
+    override protected def createNamedVertex(center: Point2D, name: String): ClassicDesignVertex =
+      createVertex()
         .setCenter(center)
         .setName(name)
 }
