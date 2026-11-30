@@ -10,15 +10,15 @@ class PrimDesignController
   extends ClassicVertexNamingController
   with EditVertexName
   with EditLinkWeight {
-  override type DesignVertex =
+  override type V =
     PrimDesignVertex
 
-  override type DesignLink =
+  override type L =
     PrimDesignEdge
 
-  override val designVertexClass: Class[_ <: PrimDesignVertex] =
+  override val vertexClass: Class[_ <: PrimDesignVertex] =
     classOf[PrimDesignVertex]
 
-  override val designLinkClass: Class[_ <: PrimDesignEdge] =
+  override val linkClass: Class[_ <: PrimDesignEdge] =
     classOf[PrimDesignEdge]
 }

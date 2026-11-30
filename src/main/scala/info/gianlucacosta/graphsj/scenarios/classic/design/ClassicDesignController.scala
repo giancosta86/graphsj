@@ -6,23 +6,24 @@ import info.gianlucacosta.graphsj.scenarios.classic.ClassicControllerBase
 import info.gianlucacosta.graphsj.scenarios.prim.PrimDesignEdge
 import scalafx.geometry.Point2D
 
+//TODO! Should I introduce V and L into the ancestor controller, I could move a lot of this implementation, too
 trait ClassicDesignController
   extends ClassicControllerBase
   with StructuralEditing {
 
-  type DesignVertex <:
+  type V <:
     ClassicDesignVertex
 
-  val designVertexClass: Class[_ <: DesignVertex]
+  val vertexClass: Class[_ <: V]
 
-  type DesignLink <:
+  type L <:
     ClassicDesignLink
 
-  val designLinkClass: Class[_ <: DesignLink]
+  val linkClass: Class[_ <: L]
 
   override def addVertex(center: Point2D): Unit = {
-    val newVertex: DesignVertex =
-      designVertexClass
+    val newVertex: V =
+      vertexClass
         .newInstance()
         .setCenter(center)
 
@@ -32,7 +33,7 @@ trait ClassicDesignController
 
   override def addLink(sourceVertex: VisualVertex, targetVertex: VisualVertex): Unit = {
     val newLink =
-      designLinkClass.newInstance()
+      linkClass.newInstance()
 
     graph =
       graph.addLink(
