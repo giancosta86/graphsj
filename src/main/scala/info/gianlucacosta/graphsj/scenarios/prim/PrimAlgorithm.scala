@@ -19,17 +19,16 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type L =
     PrimRuntimeEdge
 
-  //TODO! Should I use getters, or would that be over-encapsulation?
-  var treeWeight: Double =
-    _
-
   var treeVertexes: Set[V] =
     Set()
 
   var treeEdges: Set[L] =
     Set()
 
-  var fringe: List[V] =
+  def treeWeight: Weight =
+    treeEdges.totalWeight
+
+  private var fringe: List[V] =
     _
 
   var closestTreeVertexByVertex: Map[V, V] =
@@ -77,7 +76,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printLegend(console: OutputConsole): Unit = {
+  override protected def printLegend(graph: G, console: OutputConsole): Unit = {
     console.writeln(
       "V",
       "The graph vertexes"
@@ -174,13 +173,6 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     super.printAfterMainStep(stepIndex, graph, console)
   }
 
-  override protected def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
-    treeWeight =
-      treeEdges
-        .map(_.weight)
-        .sum
-  }
-
   override protected def printConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
     console.writeln(
       "Branches of the spanning tree",
@@ -192,7 +184,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     //TODO! Remove every ";" from the code!
     console.writeln(
       "Total weight of the spanning tree",
-      treeEdges.totalWeight
+      treeWeight
     )
   }
 

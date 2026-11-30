@@ -43,22 +43,27 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     val stepOutcome: ClassicAlgorithmStepOutcome[V, L] =
       stepIndex match {
         case 0 =>
-          handleInitStep(graph, console)
+          runInitStep(graph, console)
 
         case _ =>
-          handleMainStep(stepIndex, graph, console)
+          runMainStep(stepIndex, graph, console)
       }
 
-    if (!stepOutcome.canProceed) {
-      handleCancellation(stepIndex, graph, console)
-    } else if (stepOutcome.conclusionReached) {
-      handleConclusion(stepIndex, graph, console)
+    stepOutcome match {
+      case Conclude(_) =>
+        handleConclusion(stepIndex, graph, console)
+
+      case Cancel(_) =>
+        handleCancellation(stepIndex, graph, console)
+
+      case _ =>
+        // Just do nothing
     }
 
-    stepOutcome.stepResult
+    stepOutcome.toStepResult
   }
 
-  private def handleInitStep(graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  private def runInitStep(graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val runtimeGraph: G =
       createRuntimeGraph(graph.downcast)
 
@@ -72,7 +77,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         val virtualConsole =
           new BufferedOutputConsole
 
-        printLegend(virtualConsole)
+        printLegend(initOutcome.graph, virtualConsole)
 
         virtualConsole.withNonEmptyText(text => {
           console.writeHeader("Legend")
@@ -103,13 +108,9 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     designGraph
       .mapWithFacetsTo(
         targetVertexCreator =
-          designVertex =>
-            createRuntimeVertex(designVertex)
-              .copyFacetsFrom(designVertex),
+            createRuntimeVertex,
         targetLinkCreator =
-          (firstDesignAnchor, secondDesignAnchor, designLink) =>
-            createRuntimeLink(firstDesignAnchor, secondDesignAnchor, designLink)
-              .copyFacetsFrom(designLink)
+            createRuntimeLink
       )
 
   protected def createRuntimeVertex(designVertex: DesignV): V
@@ -130,14 +131,14 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
   protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
 
-  protected def printLegend(console: OutputConsole): Unit = {}
+  protected def printLegend(graph: G, console: OutputConsole): Unit = {}
 
   protected def printAfterInit(graph: G, console: OutputConsole): Unit = {
     printGraphSnapshot(graph, console)
   }
 
   protected def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
-    console.writeln("VERTEX LABELS:")
+    console.writeln("Vertex labels:")
     console.writeln()
 
     graph
@@ -149,7 +150,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       })
   }
 
-  private def handleMainStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  private def runMainStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     if (verbose) {
       console.writeln()
       console.writeHeader("Step " + stepIndex);
@@ -188,7 +189,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       true
 
     console.writeln()
-    console.writeln("*** ALGORITHM STOPPED ***")
+    console.writeln("*** ALGORITHM CANCELED ***")
 
     onCancellation(stepIndex, graph.downcast, console)
   }
@@ -229,18 +230,34 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   def conclusionLinks: Set[L] =
     Set()
 
-  protected def askForStartVertex(graph: G): Option[V] = {
-    val sortedVertexes: List[V] =
-      graph
-        .vertexes
-        .toList
-        .sortBy(_.name)
+  protected def askForVertex(vertexPool: Set[V], message: String): Option[V] = {
+    vertexPool.size match {
+      case 0 =>
+        None
 
-    InputDialogs.askForItem(
-      message=
-        "Please, choose the start vertex:",
-      items=
-        sortedVertexes
-    )
+      case 1 =>
+        Some(vertexPool.head)
+
+      case _ =>
+        val sortedVertexes: List[V] =
+          vertexPool
+            .toList
+            .sortBy(_.name)
+
+        InputDialogs.askForItem(
+          message=
+            message,
+          items=
+            sortedVertexes
+        )
+    }
   }
+
+  protected def askForStartVertex(graph: G): Option[V] =
+    askForVertex(
+      vertexPool =
+        graph.vertexes,
+      message =
+        "Please, choose the start vertex:"
+    )
 }
