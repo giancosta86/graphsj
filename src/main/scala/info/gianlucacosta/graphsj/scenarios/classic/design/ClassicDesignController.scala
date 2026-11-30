@@ -6,7 +6,6 @@ import info.gianlucacosta.graphsj.scenarios.classic.ClassicControllerBase
 import info.gianlucacosta.graphsj.scenarios.prim.PrimDesignEdge
 import scalafx.geometry.Point2D
 
-//TODO! Should I introduce V and L into the ancestor controller, I could move a lot of this implementation, too
 trait ClassicDesignController
   extends ClassicControllerBase
   with StructuralEditing {
