@@ -1,8 +1,8 @@
 package info.gianlucacosta.graphsj.scenarios.classic.runtime
 
-import info.gianlucacosta.eighthbridge.core.facets.{HasLabelSettable, HasSelectedSettable, HasStyleClasses}
+import info.gianlucacosta.eighthbridge.core.facets.{HasSelectedSettable, HasStyleClasses}
 import info.gianlucacosta.eighthbridge.fx.VisualLink
-import info.gianlucacosta.eighthbridge.fx.facets.{HasHandlesSettable, HasOptionalCustomLabelCenterSettable}
+import info.gianlucacosta.eighthbridge.fx.facets.HasHandlesSettable
 import info.gianlucacosta.graphsj.scenarios.classic.ClassicAlgorithm
 
 abstract class ClassicRuntimeLink(algorithm: ClassicAlgorithm)
