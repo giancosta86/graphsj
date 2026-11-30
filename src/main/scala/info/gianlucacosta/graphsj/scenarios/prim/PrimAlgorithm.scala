@@ -31,7 +31,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     treeEdges.totalWeight
 
   private var fringe: List[V] =
-    _
+    Nil
 
   private var _closestTreeVertexByVertex: Map[V, V] =
     Map()
@@ -58,9 +58,6 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       case Some(startVertex) =>
         treeVertexes =
           Set(startVertex)
-
-        treeEdges =
-          Set()
 
         fringe = (graph.vertexes - startVertex)
           .toList
