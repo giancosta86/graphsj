@@ -9,7 +9,7 @@ object ClassicScenario {
   private val WebsiteUrl =
     "https://github.com/giancosta86/graphsj-scenarios"
 
-  private val Styles =
+  private val stylesResourceUrl =
     getClass.getResource("ClassicStyles.css")
 }
 
@@ -20,7 +20,7 @@ abstract class ClassicScenario extends Scenario {
   override def stylesheets: List[String] =
     List(
       Styles.resourceUrl,
-      ClassicScenario.Styles
+      ClassicScenario.stylesResourceUrl
     )
       .map(_.toExternalForm)
 
