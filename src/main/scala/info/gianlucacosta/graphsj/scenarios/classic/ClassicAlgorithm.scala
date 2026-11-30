@@ -40,27 +40,34 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     _conclusionReached
 
   override def runStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): (VisualGraph, Boolean) = {
-    val stepOutcome: ClassicAlgorithmStepOutcome[V, L] =
-      stepIndex match {
-        case 0 =>
-          runInitStep(graph, console)
+    try {
+      val stepOutcome: ClassicAlgorithmStepOutcome[V, L] =
+        stepIndex match {
+          case 0 =>
+            runInitStep(graph, console)
+
+          case _ =>
+            runMainStep(stepIndex, graph, console)
+        }
+
+      stepOutcome match {
+        case Conclude(_) =>
+          handleConclusion(stepIndex, graph, console)
+
+        case Cancel(_) =>
+          handleCancellation(stepIndex, graph, console)
 
         case _ =>
-          runMainStep(stepIndex, graph, console)
+          // Just do nothing
       }
 
-    stepOutcome match {
-      case Conclude(_) =>
-        handleConclusion(stepIndex, graph, console)
+      stepOutcome.toStepResult
+    } catch {
+      case e: Exception =>
+        handleException(console, e)
 
-      case Cancel(_) =>
-        handleCancellation(stepIndex, graph, console)
-
-      case _ =>
-        // Just do nothing
+        (graph, false)
     }
-
-    stepOutcome.toStepResult
   }
 
   private def runInitStep(graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
@@ -217,6 +224,20 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 
   protected def printConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
+
+  private def handleException(console: OutputConsole, exception: Exception): Unit = {
+    console.writeln()
+    console.writeln("*** ERROR WHILE RUNNING THE ALGORITHM ***")
+    console.writeln()
+    console.writeln(exception.getMessage)
+
+    Alerts.showWarning(
+      header =
+        "Error while running the algorithm",
+      message =
+        exception.getMessage
+    )
+  }
 
   def partialSolutionVertexes: Set[V] =
     Set()
