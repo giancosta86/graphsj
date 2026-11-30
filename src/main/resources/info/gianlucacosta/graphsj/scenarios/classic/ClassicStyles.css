@@ -44,19 +44,19 @@
  */
 
 .vertex.conclusion .label {
-    -fx-background-color: #9effae;
+    -fx-background-color: #abffb9;
 }
 
 .vertex.conclusion .ellipse {
-    -fx-fill: #9effae;
+    -fx-fill: #abffb9;
 }
 
 .link.conclusion .line {
-    -fx-stroke: #9effae;
+    -fx-stroke: #abffb9;
 }
 
 .link.conclusion .handle {
-    -fx-stroke: #9effae;
+    -fx-stroke: #abffb9;
 }
 
 
