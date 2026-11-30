@@ -2,6 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.prim
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.graphsj.scenarios.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
+import info.gianlucacosta.graphsj.scenarios.classic.runtime.ClassicRuntimeEdge
 import info.gianlucacosta.graphsj.scenarios.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Conclude, GoOn}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 
@@ -18,7 +19,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     PrimRuntimeVertex
 
   override type L =
-    PrimRuntimeEdge
+    ClassicRuntimeEdge with ClassicWeightedLink
 
   var treeVertexes: Set[V] =
     Set()
@@ -43,10 +44,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeVertex(designVertex: DesignV): PrimRuntimeVertex =
     new PrimRuntimeVertex(this)
 
-  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): PrimRuntimeEdge =
-    new PrimRuntimeEdge(this)
+  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
+    new ClassicRuntimeEdge(this) with ClassicWeightedLink
 
-  override protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[PrimRuntimeVertex, PrimRuntimeEdge] = {
+  override protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     askForStartVertex(graph) match {
       case Some(startVertex) =>
         treeVertexes =
@@ -120,7 +121,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     super.printGraphSnapshot(graph, console)
   }
 
-  override protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[PrimRuntimeVertex, PrimRuntimeEdge] = {
+  override protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextTreeVertex, nextTreeEdge) =
       fringe
         .map(vertex => {
@@ -189,15 +190,15 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
   }
 
-  override def partialSolutionVertexes: Set[PrimRuntimeVertex] =
+  override def partialSolutionVertexes: Set[V] =
     treeVertexes
 
-  override def partialSolutionLinks: Set[PrimRuntimeEdge] =
+  override def partialSolutionLinks: Set[L] =
     treeEdges
 
-  override def conclusionVertexes: Set[PrimRuntimeVertex] =
+  override def conclusionVertexes: Set[V] =
     treeVertexes
 
-  override def conclusionLinks: Set[PrimRuntimeEdge] =
+  override def conclusionLinks: Set[L] =
     treeEdges
 }
