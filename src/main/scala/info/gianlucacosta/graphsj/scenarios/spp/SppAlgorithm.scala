@@ -79,13 +79,13 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   }
 
   override protected def printLegend(graph: G, console: OutputConsole): Unit = {
-    console.writeln("V̄", "Vertex added to the shortest path in the current step")
+    console.writeln("Vbar", "Vertex added to the shortest path in the current step")
   }
 
   protected override def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
     nextPathVertex.foreach(nextPathVertex => {
       console.writeln(
-        "V̄",
+        "Vbar",
         nextPathVertex.name
       )
     })

@@ -98,7 +98,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
 
     console.writeln(
-      "V̄",
+      "Vbar",
       "Vertex added to the tree in the current step"
     )
   }
@@ -171,7 +171,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   }
 
   override protected def printAfterMainStep(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
-    console.writeln("V̄", nextTreeVertex.name)
+    console.writeln("Vbar", nextTreeVertex.name)
 
     super.printAfterMainStep(stepIndex, graph, console)
   }
