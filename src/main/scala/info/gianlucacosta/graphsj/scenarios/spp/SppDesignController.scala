@@ -1,8 +1,8 @@
 package info.gianlucacosta.graphsj.scenarios.spp
 
 import info.gianlucacosta.eighthbridge.fx.controllers.editing.{EditLinkWeight, EditVertexName}
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignEdge, ClassicDesignLink, ClassicDesignVertex, ClassicVertexNamingController}
 import info.gianlucacosta.graphsj.sdk.classic.ClassicWeightedLink
+import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignLink, ClassicDesignVertex, ClassicVertexNamingController}
 
 class SppDesignController
   extends ClassicVertexNamingController

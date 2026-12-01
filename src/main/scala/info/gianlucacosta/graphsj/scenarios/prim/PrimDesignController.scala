@@ -1,8 +1,8 @@
 package info.gianlucacosta.graphsj.scenarios.prim
 
 import info.gianlucacosta.eighthbridge.fx.controllers.editing.{EditLinkWeight, EditVertexName}
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignLink, ClassicDesignVertex, ClassicVertexNamingController}
 import info.gianlucacosta.graphsj.sdk.classic.ClassicWeightedLink
+import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignLink, ClassicDesignVertex, ClassicVertexNamingController}
 
 class PrimDesignController
   extends ClassicVertexNamingController
