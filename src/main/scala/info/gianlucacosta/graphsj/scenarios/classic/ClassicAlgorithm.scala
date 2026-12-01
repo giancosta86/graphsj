@@ -101,9 +101,11 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         printAfterInit(initOutcome.graph, virtualConsole)
 
         virtualConsole.withNonEmptyText(text => {
+          console.writeln()
           console.writeHeader("Before step 1")
           console.writeln()
           console.write(text)
+          console.writeln()
         })
       }
     }
@@ -215,6 +217,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     printConclusion(stepIndex, graph.downcast, virtualConsole)
 
     virtualConsole.withNonEmptyText(text => {
+      console.writeln()
       console.writeHeader("Conclusion")
       console.writeln()
       console.write(text)
@@ -249,17 +252,17 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     System.err.println()
   }
 
-  def partialSolutionVertexes: Set[V] =
-    Set()
+  def hasInPartialSolution(vertex: V): Boolean =
+    false
 
-  def partialSolutionLinks: Set[L] =
-    Set()
+  def hasInPartialSolution(link: L): Boolean =
+    false
 
-  def conclusionVertexes: Set[V] =
-    Set()
+  def hasInConclusion(vertex: V): Boolean =
+    hasInPartialSolution(vertex)
 
-  def conclusionLinks: Set[L] =
-    Set()
+  def hasInConclusion(link: L): Boolean =
+    hasInPartialSolution(link)
 
   protected def askForVertex(vertexPool: Set[V], message: String): Option[V] = {
     vertexPool.size match {

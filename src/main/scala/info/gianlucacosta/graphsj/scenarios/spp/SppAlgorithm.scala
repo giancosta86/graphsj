@@ -146,16 +146,9 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     printPathData(graph, console)
   }
 
-  //TODO! This is too inefficient!
-  override def partialSolutionVertexes: Set[V] =
-    pathVertexes.toSet
+  override def hasInPartialSolution(vertex: SppRuntimeVertex): Boolean =
+    pathVertexes.contains(vertex)
 
-  override def partialSolutionLinks: Set[L] =
-    pathArcs.toSet
-
-  override def conclusionVertexes: Set[V] =
-    pathVertexes.toSet
-
-  override def conclusionLinks: Set[L] =
-    pathArcs.toSet
+  override def hasInPartialSolution(link: ClassicRuntimeArc with ClassicWeightedLink): Boolean =
+    pathArcs.contains(link)
 }

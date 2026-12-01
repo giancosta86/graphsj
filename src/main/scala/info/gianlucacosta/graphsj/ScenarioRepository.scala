@@ -59,7 +59,7 @@ class ScenarioRepository(baseDirectory: File) {
 
   val scenarioFactories: List[ScenarioFactory] =
     List(
-      //new PrimScenarioFactory
+      new PrimScenarioFactory,
       new SppScenarioFactory
     )
 }

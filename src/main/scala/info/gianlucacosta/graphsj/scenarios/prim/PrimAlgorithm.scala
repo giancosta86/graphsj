@@ -191,15 +191,11 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
   }
 
-  override def partialSolutionVertexes: Set[V] =
-    treeVertexes
+  override def hasInPartialSolution(vertex: V): Boolean =
+    treeVertexes.contains(vertex)
 
-  override def partialSolutionLinks: Set[L] =
-    treeEdges
+  override def hasInPartialSolution(link: L): Boolean =
+    treeEdges.contains(link)
 
-  override def conclusionVertexes: Set[V] =
-    treeVertexes
-
-  override def conclusionLinks: Set[L] =
-    treeEdges
+  override def hasInConclusion(link: ClassicRuntimeEdge with ClassicWeightedLink): Boolean = super.hasInConclusion(link)
 }

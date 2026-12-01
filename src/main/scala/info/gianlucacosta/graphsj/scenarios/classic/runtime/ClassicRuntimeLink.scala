@@ -12,9 +12,10 @@ abstract class ClassicRuntimeLink(algorithm: ClassicAlgorithm)
   with HasStyleClasses {
   override def styleClasses: Set[String] = {
     if (!algorithm.conclusionReached &&
-      algorithm.partialSolutionLinks.contains(this.asInstanceOf[algorithm.L])) {
+      algorithm.hasInPartialSolution(this.asInstanceOf[algorithm.L])) {
       Set("partialSolution")
-    } else if (algorithm.conclusionReached && algorithm.conclusionLinks.contains(this.asInstanceOf[algorithm.L])) {
+    } else if (algorithm.conclusionReached &&
+      algorithm.hasInConclusion(this.asInstanceOf[algorithm.L])) {
       Set("conclusion")
     } else
       Set()
