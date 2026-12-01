@@ -229,14 +229,24 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     console.writeln()
     console.writeln("*** ERROR WHILE RUNNING THE ALGORITHM ***")
     console.writeln()
-    console.writeln(exception.getMessage)
+
+    val message =
+      Option(exception.getMessage)
+        .getOrElse("")
+
+    console.writeln(message)
 
     Alerts.showWarning(
       header =
         "Error while running the algorithm",
       message =
-        exception.getMessage
+        message
     )
+
+    System.err.println()
+    System.err.println("EXCEPTION HANDLED:")
+    exception.printStackTrace(System.err)
+    System.err.println()
   }
 
   def partialSolutionVertexes: Set[V] =
