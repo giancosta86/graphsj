@@ -145,6 +145,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   }
 
   protected def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
+    console.writeln()
     console.writeln("Vertex labels:")
     console.writeln()
 

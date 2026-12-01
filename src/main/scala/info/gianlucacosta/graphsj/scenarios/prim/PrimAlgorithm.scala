@@ -119,8 +119,6 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       treeEdges.toAnchorStrings(graph)
     )
 
-    console.writeln()
-
     super.printGraphSnapshot(graph, console)
   }
 
