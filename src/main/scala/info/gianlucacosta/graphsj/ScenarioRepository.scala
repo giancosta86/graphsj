@@ -1,6 +1,7 @@
 package info.gianlucacosta.graphsj
 
 import info.gianlucacosta.graphsj.scenarios.prim.PrimScenarioFactory
+import info.gianlucacosta.graphsj.scenarios.spp.SppScenarioFactory
 import info.gianlucacosta.graphsj.sdk.ScenarioFactory
 
 import java.io.File
@@ -58,6 +59,7 @@ class ScenarioRepository(baseDirectory: File) {
 
   val scenarioFactories: List[ScenarioFactory] =
     List(
-      new PrimScenarioFactory
+      //new PrimScenarioFactory
+      new SppScenarioFactory
     )
 }
