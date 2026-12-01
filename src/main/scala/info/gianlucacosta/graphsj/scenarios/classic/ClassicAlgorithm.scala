@@ -141,10 +141,10 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def printLegend(graph: G, console: OutputConsole): Unit = {}
 
   protected def printAfterInit(graph: G, console: OutputConsole): Unit = {
-    printGraphSnapshot(graph, console)
+    printGraphSnapshot(0, graph, console)
   }
 
-  protected def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
+  protected def printGraphSnapshot(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
     console.writeln()
     console.writeln("Vertex labels:")
     console.writeln()
@@ -179,7 +179,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         console.writeln()
         console.write(text)
         console.writeln()
-        console.writeln()
       })
     }
 
@@ -189,7 +188,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
 
   protected def printAfterMainStep(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
-    printGraphSnapshot(graph, console)
+    printGraphSnapshot(stepIndex, graph, console)
   }
 
   private def handleCancellation(stepIndex: Int, graph: VisualGraph, console: OutputConsole): Unit = {

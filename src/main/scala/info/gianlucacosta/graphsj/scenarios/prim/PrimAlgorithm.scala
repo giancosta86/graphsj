@@ -103,7 +103,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
   }
 
-  protected override def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
+  protected override def printGraphSnapshot(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
     console.writeln(
       "W",
       treeVertexes.sortedNames
@@ -119,7 +119,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       treeEdges.toAnchorStrings(graph)
     )
 
-    super.printGraphSnapshot(graph, console)
+    super.printGraphSnapshot(stepIndex, graph, console)
   }
 
   override protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {

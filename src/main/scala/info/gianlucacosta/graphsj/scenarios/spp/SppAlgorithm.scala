@@ -19,11 +19,11 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type L =
     ClassicRuntimeArc with ClassicWeightedLink
 
-  private var pathVertexes: Set[V] =
-    Set()
+  private var pathVertexes: List[V] =
+    Nil
 
-  private var pathArcs: Set[L] =
-    Set()
+  private var pathArcs: List[L] =
+    Nil
 
   private var _closestPathVertexByVertex: Map[V, V] =
     Map()
@@ -53,7 +53,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     askForStartVertex(graph) match {
       case Some(startVertex) =>
         pathVertexes =
-          Set(startVertex)
+          List(startVertex)
 
         fringe =
           (graph.vertexes - startVertex)
@@ -82,25 +82,6 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     console.writeln("Vbar", "Vertex added to the shortest path in the current step")
   }
 
-  protected override def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
-    nextPathVertex.foreach(nextPathVertex => {
-      console.writeln(
-        "Vbar",
-        nextPathVertex.name
-      )
-    })
-
-    printPathData(graph, console)
-
-    super.printGraphSnapshot(graph, console)
-  }
-
-  private def printPathData(graph: G, console: OutputConsole): Unit = {
-    console.writeln("Path vertexes", pathVertexes.map(_.name))
-    console.writeln("Path edges", pathArcs.toAnchorStrings(graph))
-    console.writeln("Path length", pathArcs.totalWeight)
-  }
-
   override protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextPathVertex, nextPathLength) =
       fringe.map(vertex =>
@@ -111,13 +92,13 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     this.nextPathVertex =
       Some(nextPathVertex)
 
-    pathArcs +=
+    pathArcs :+=
       graph.getMinLinkBetween(
         pathVertexes.last,
         nextPathVertex
       ).get
 
-    pathVertexes +=
+    pathVertexes :+=
       nextPathVertex
 
     fringe =
@@ -143,22 +124,38 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   }
 
   override protected def printAfterMainStep(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+    nextPathVertex.foreach(nextPathVertex => {
+      console.writeln(
+        "Vbar",
+        nextPathVertex.name
+      )
+    })
+
     printPathData(graph, console)
+
+    super.printAfterMainStep(stepIndex, graph, console)
+  }
+
+  private def printPathData(graph: G, console: OutputConsole): Unit = {
+    console.writeln("Path vertexes", pathVertexes.map(_.name))
+    console.writeln("Path edges", pathArcs.toAnchorStrings(graph))
+    console.writeln("Path length", pathArcs.totalWeight)
   }
 
   override protected def printConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
     printPathData(graph, console)
   }
 
+  //TODO! This is too inefficient!
   override def partialSolutionVertexes: Set[V] =
-    pathVertexes
+    pathVertexes.toSet
 
   override def partialSolutionLinks: Set[L] =
-    pathArcs
+    pathArcs.toSet
 
   override def conclusionVertexes: Set[V] =
-    pathVertexes
+    pathVertexes.toSet
 
   override def conclusionLinks: Set[L] =
-    pathArcs
+    pathArcs.toSet
 }
