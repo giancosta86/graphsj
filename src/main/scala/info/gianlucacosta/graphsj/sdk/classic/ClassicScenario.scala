@@ -1,8 +1,8 @@
-package info.gianlucacosta.graphsj.scenarios.classic
+package info.gianlucacosta.graphsj.sdk.classic
 
 import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, Styles, VisualGraph}
-import info.gianlucacosta.graphsj.scenarios.classic.runtime.ClassicRuntimeController
 import info.gianlucacosta.graphsj.sdk.Scenario
+import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeController
 import info.gianlucacosta.helios.desktop.DesktopUtils
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 

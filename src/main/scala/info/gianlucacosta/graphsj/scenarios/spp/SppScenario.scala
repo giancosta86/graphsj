@@ -1,8 +1,8 @@
 package info.gianlucacosta.graphsj.scenarios.spp
 
 import info.gianlucacosta.eighthbridge.fx.GraphCanvasController
-import info.gianlucacosta.graphsj.scenarios.classic.ClassicScenario
 import info.gianlucacosta.graphsj.sdk.Algorithm
+import info.gianlucacosta.graphsj.sdk.classic.ClassicScenario
 import info.gianlucacosta.graphsj.sdk.scenarios.DirectedGraphScenario
 
 object SppScenario {

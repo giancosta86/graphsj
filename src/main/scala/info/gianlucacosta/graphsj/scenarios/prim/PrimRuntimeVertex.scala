@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.prim
 
-import info.gianlucacosta.graphsj.scenarios.classic.runtime.ClassicRuntimeVertex
+import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeVertex
 import info.gianlucacosta.helios.mathutils.Numbers
 
 class PrimRuntimeVertex(algorithm: PrimAlgorithm)

@@ -1,8 +1,8 @@
-package info.gianlucacosta.graphsj.scenarios.classic.design
+package info.gianlucacosta.graphsj.sdk.classic.design
 
 import info.gianlucacosta.eighthbridge.fx.VisualVertex
 import info.gianlucacosta.eighthbridge.fx.controllers.bundles.StructuralEditing
-import info.gianlucacosta.graphsj.scenarios.classic.ClassicControllerBase
+import info.gianlucacosta.graphsj.sdk.classic.ClassicControllerBase
 import scalafx.geometry.Point2D
 
 trait ClassicDesignController

@@ -1,4 +1,4 @@
-package info.gianlucacosta.graphsj.scenarios.classic.design
+package info.gianlucacosta.graphsj.sdk.classic.design
 
 import info.gianlucacosta.eighthbridge.fx.VisualEdge
 

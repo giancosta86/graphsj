@@ -1,4 +1,4 @@
-package info.gianlucacosta.graphsj.scenarios.classic.design
+package info.gianlucacosta.graphsj.sdk.classic.design
 
 import info.gianlucacosta.eighthbridge.fx.controllers.creation.CreateVertexWithName
 import scalafx.geometry.Point2D

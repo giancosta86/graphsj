@@ -1,9 +1,9 @@
-package info.gianlucacosta.graphsj.scenarios.classic
+package info.gianlucacosta.graphsj.sdk.classic
 
 import info.gianlucacosta.eighthbridge.core.Graph
 import info.gianlucacosta.eighthbridge.fx.VisualGraph
-import info.gianlucacosta.graphsj.scenarios.classic.design.{ClassicDesignLink, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.scenarios.classic.runtime.{ClassicRuntimeLink, ClassicRuntimeVertex}
+import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignLink, ClassicDesignVertex}
+import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeLink, ClassicRuntimeVertex}
 import info.gianlucacosta.graphsj.sdk.ouputconsoles.BufferedOutputConsole
 import info.gianlucacosta.graphsj.sdk.{Algorithm, OutputConsole}
 import info.gianlucacosta.helios.fx.dialogs.{Alerts, InputDialogs}

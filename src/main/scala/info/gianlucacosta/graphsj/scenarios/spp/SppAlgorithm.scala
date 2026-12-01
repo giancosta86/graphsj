@@ -1,10 +1,10 @@
 package info.gianlucacosta.graphsj.scenarios.spp
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.graphsj.scenarios.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Conclude, GoOn}
-import info.gianlucacosta.graphsj.scenarios.classic.design.{ClassicDesignArc, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.scenarios.classic.runtime.ClassicRuntimeArc
+import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
+import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 import info.gianlucacosta.graphsj.sdk.OutputConsole
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Conclude, GoOn}
 
 class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type DesignV =

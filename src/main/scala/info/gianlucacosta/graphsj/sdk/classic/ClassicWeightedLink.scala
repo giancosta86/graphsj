@@ -1,4 +1,4 @@
-package info.gianlucacosta.graphsj.scenarios.classic
+package info.gianlucacosta.graphsj.sdk.classic
 
 import info.gianlucacosta.eighthbridge.core.facets.{HasLabel, HasWeightBoundedSettable}
 import info.gianlucacosta.eighthbridge.fx.VisualLink
