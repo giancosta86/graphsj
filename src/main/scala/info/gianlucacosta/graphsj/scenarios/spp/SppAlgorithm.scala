@@ -92,14 +92,14 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     this.nextPathVertex =
       Some(nextPathVertex)
 
+    pathVertexes :+=
+      nextPathVertex
+
     pathArcs :+=
       graph.getMinLinkBetween(
         _closestPathVertexByVertex(nextPathVertex),
         nextPathVertex
       ).get
-
-    pathVertexes :+=
-      nextPathVertex
 
     fringe =
       fringe.remove(nextPathVertex)
