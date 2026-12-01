@@ -150,7 +150,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       nextTreeEdge
 
     fringe =
-      fringe.filter(_ != nextTreeVertex)
+      fringe.remove(nextTreeVertex)
 
     fringe.foreach(vertex => {
       val minDistanceFromNextTreeVertex =
