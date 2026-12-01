@@ -94,7 +94,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
     pathArcs :+=
       graph.getMinLinkBetween(
-        pathVertexes.last,
+        _closestPathVertexByVertex(nextPathVertex),
         nextPathVertex
       ).get
 
