@@ -7,7 +7,7 @@ import info.gianlucacosta.graphsj.sdk.scenarios.DirectedGraphScenario
 
 object FordFulkersonScenario {
   val Name: String =
-    "Ford-Fulkerson's flow algorithm"
+    "Ford-Fulkerson's max flow algorithm"
 }
 
 class FordFulkersonScenario
