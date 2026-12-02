@@ -320,4 +320,30 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       message =
         "Please, choose the start vertex:"
     )
+
+  protected def askForStartAndStopVertex(): Option[(V, V)] = {
+    val vertexes =
+      graph.vertexes
+
+    require(
+      graph.vertexes.size >= 2,
+      "There must be at lest 2 vertexes in the graph!"
+    )
+
+    askForStartVertex()
+      .flatMap(startVertex => {
+        val updatedVertexPool =
+          vertexes - startVertex
+
+        askForVertex(
+          vertexPool =
+            updatedVertexPool,
+          message =
+            "Please, choose the stop vertex:"
+        )
+          .map(stopVertex =>
+            (startVertex, stopVertex)
+          )
+      })
+  }
 }
