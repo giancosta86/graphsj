@@ -26,11 +26,11 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   private var stopVertex: V =
     _
 
-  private var flowByAnchors: Map[(V, V), Weight] =
-    Map()
-
   private def flowBetween(anchors: (V,V)): Weight =
-    flowByAnchors.getOrElse(anchors, 0)
+    graph
+      .getLinksBetween(anchors)
+      .head
+      .weight
 
   private var exploredVertexes: Set[V] =
     Set()
