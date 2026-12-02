@@ -51,9 +51,38 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   def graph: G =
     _graph
 
+  private var _console: OutputConsole =
+    _
+
+  protected def console: OutputConsole =
+    _console
+
+  private def runWithVirtualConsole(methodUsingVirtualConsole: () => Unit)(blockHandlingNonEmptyText: String => Unit): Unit = {
+    val actualConsole =
+      _console
+
+    try {
+      val virtualConsole =
+        new BufferedOutputConsole
+
+      _console =
+        virtualConsole
+
+      methodUsingVirtualConsole()
+
+      virtualConsole.withNonEmptyText(blockHandlingNonEmptyText)
+    } finally {
+      _console =
+        actualConsole
+    }
+  }
+
   override def runStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): (VisualGraph, Boolean) = {
     _stepIndex =
       stepIndex
+
+    _console =
+      console
 
     try {
       val stepOutcome: ClassicAlgorithmStepOutcome[V, L] =
@@ -62,18 +91,18 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
             _graph =
               createRuntimeGraph(graph.downcast)
 
-            runInitStep(console)
+            runInitStep()
 
           case _ =>
-            runMainStep(console)
+            runMainStep()
         }
 
       stepOutcome match {
         case Conclude(_) =>
-          handleConclusion(console)
+          handleConclusion()
 
         case Cancel(_) =>
-          handleCancellation(console)
+          handleCancellation()
 
         case _ =>
           // Just do nothing
@@ -82,49 +111,35 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       stepOutcome.toStepResult
     } catch {
       case e: Exception =>
-        handleException(console, e)
+        handleException(e)
 
         (graph, false)
     }
   }
 
-  private def runInitStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  private def runInitStep(): ClassicAlgorithmStepOutcome[V, L] = {
     checkRequirements()
 
     val initOutcome =
-      onInit(console)
+      onInit()
 
     _graph =
       initOutcome.graph
 
     if (initOutcome.canProceed && verbose) {
-      {
-        val virtualConsole =
-          new BufferedOutputConsole
-
-        printLegend(virtualConsole)
-
-        virtualConsole.withNonEmptyText(text => {
-          console.writeHeader("Legend")
-          console.writeln()
-          console.write(text)
-          console.writeln()
-        })
+      runWithVirtualConsole(printLegend) { text =>
+        _console.writeHeader("Legend")
+        _console.writeln()
+        _console.write(text)
+        _console.writeln()
       }
 
-      {
-        val virtualConsole =
-          new BufferedOutputConsole
-
-        printAfterInit(virtualConsole)
-
-        virtualConsole.withNonEmptyText(text => {
-          console.writeln()
-          console.writeHeader("Before step 1")
-          console.writeln()
-          console.write(text)
-          console.writeln()
-        })
+      runWithVirtualConsole(printAfterInit) { text =>
+        _console.writeln()
+        _console.writeHeader("Before step 1")
+        _console.writeln()
+        _console.write(text)
+        _console.writeln()
       }
     }
 
@@ -156,109 +171,99 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     )
   }
 
-  protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
+  protected def onInit(): ClassicAlgorithmStepOutcome[V, L]
 
-  protected def printLegend(console: OutputConsole): Unit = {}
+  protected def printLegend(): Unit = {}
 
-  protected def printAfterInit(console: OutputConsole): Unit = {
-    printGraphSnapshot(console)
+  protected def printAfterInit(): Unit = {
+    printGraphSnapshot()
   }
 
-  protected def printGraphSnapshot(console: OutputConsole): Unit = {
-    console.writeln()
-    console.writeln("Vertex labels:")
-    console.writeln()
+  protected def printGraphSnapshot(): Unit = {
+    _console.writeln()
+    _console.writeln("Vertex labels:")
+    _console.writeln()
 
     _graph
       .vertexes
       .toList
       .sortBy(_.name)
       .foreach(vertex => {
-        console.writeln(s"* ${vertex.name} --> ${vertex.label}")
+        _console.writeln(s"* ${vertex.name} --> ${vertex.label}")
       })
   }
 
-  private def runMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  private def runMainStep(): ClassicAlgorithmStepOutcome[V, L] = {
     if (verbose) {
-      console.writeln()
-      console.writeHeader("Step " + stepIndex);
-      console.writeln();
+      _console.writeln()
+      _console.writeHeader("Step " + stepIndex);
+      _console.writeln();
     }
 
     val mainStepOutcome =
-      onMainStep(console)
+      onMainStep()
 
     _graph =
       mainStepOutcome.graph
 
     if (mainStepOutcome.canProceed && verbose) {
-      val virtualConsole =
-        new BufferedOutputConsole
-
-      printAfterMainStep(virtualConsole)
-
-      virtualConsole.withNonEmptyText(text => {
-        console.writeln("At the end of the step:")
-        console.writeln()
-        console.write(text)
-        console.writeln()
-      })
+      runWithVirtualConsole(printAfterMainStep) {text =>
+        _console.writeln("At the end of the step:")
+        _console.writeln()
+        _console.write(text)
+        _console.writeln()
+      }
     }
 
     mainStepOutcome
   }
 
-  protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
+  protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L]
 
-  protected def printAfterMainStep(console: OutputConsole): Unit = {
-    printGraphSnapshot(console)
+  protected def printAfterMainStep(): Unit = {
+    printGraphSnapshot()
   }
 
-  private def handleCancellation(console: OutputConsole): Unit = {
+  private def handleCancellation(): Unit = {
     _canceled =
       true
 
-    console.writeln()
-    console.writeln("*** ALGORITHM CANCELED ***")
+    _console.writeln()
+    _console.writeln("*** ALGORITHM CANCELED ***")
 
-    onCancellation(console)
+    onCancellation()
   }
 
-  protected def onCancellation(console: OutputConsole): Unit = {}
+  protected def onCancellation(): Unit = {}
 
-  private def handleConclusion(console: OutputConsole): Unit = {
+  private def handleConclusion(): Unit = {
     _conclusionReached =
       true
 
-    onConclusion(console)
+    onConclusion()
 
-    val virtualConsole =
-      new BufferedOutputConsole
-
-    printConclusion(virtualConsole)
-
-    virtualConsole.withNonEmptyText(text => {
-      console.writeln()
-      console.writeHeader("Conclusion")
-      console.writeln()
-      console.write(text)
-    })
+    runWithVirtualConsole(printConclusion) { text =>
+      _console.writeln()
+      _console.writeHeader("Conclusion")
+      _console.writeln()
+      _console.write(text)
+    }
   }
 
-  protected def onConclusion(console: OutputConsole): Unit = {}
+  protected def onConclusion(): Unit = {}
 
-  protected def printConclusion(console: OutputConsole): Unit = {}
+  protected def printConclusion(): Unit = {}
 
-  private def handleException(console: OutputConsole, exception: Exception): Unit = {
-    console.writeln()
-    console.writeln("*** ERROR WHILE RUNNING THE ALGORITHM ***")
-    console.writeln()
+  private def handleException(exception: Exception): Unit = {
+    _console.writeln()
+    _console.writeln("*** ERROR WHILE RUNNING THE ALGORITHM ***")
+    _console.writeln()
 
     val message =
       Option(exception.getMessage)
         .getOrElse("")
 
-    console.writeln(message)
+    _console.writeln(message)
 
     Alerts.showWarning(
       header =

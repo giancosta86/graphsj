@@ -53,7 +53,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeEdge(this) with ClassicWeightedLink
 
-  override protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onInit(): ClassicAlgorithmStepOutcome[V, L] = {
     askForStartVertex() match {
       case Some(startVertex) =>
         treeVertexes =
@@ -81,7 +81,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printLegend(console: OutputConsole): Unit = {
+  override protected def printLegend(): Unit = {
     console.writeln(
       "V",
       "The graph vertexes"
@@ -103,7 +103,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
   }
 
-  protected override def printGraphSnapshot(console: OutputConsole): Unit = {
+  protected override def printGraphSnapshot(): Unit = {
     console.writeln(
       "W",
       treeVertexes.sortedNames
@@ -119,10 +119,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       treeEdges.toAnchorStrings(graph)
     )
 
-    super.printGraphSnapshot(console)
+    super.printGraphSnapshot()
   }
 
-  override protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextTreeVertex, nextTreeEdge) =
       fringe
         .map(vertex => {
@@ -170,13 +170,13 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printAfterMainStep(console: OutputConsole): Unit = {
+  override protected def printAfterMainStep(): Unit = {
     console.writeln("Vbar", nextTreeVertex.name)
 
-    super.printAfterMainStep(console)
+    super.printAfterMainStep()
   }
 
-  override protected def printConclusion(console: OutputConsole): Unit = {
+  override protected def printConclusion(): Unit = {
     console.writeln(
       "Branches of the spanning tree",
       treeEdges.toAnchorStrings(graph)

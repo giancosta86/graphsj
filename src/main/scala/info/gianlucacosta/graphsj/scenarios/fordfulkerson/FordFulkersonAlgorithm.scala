@@ -25,7 +25,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeArc(this) with ClassicWeightedLink
 
-  override protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
+  override protected def onInit(): ClassicAlgorithmStepOutcome[V, L] = ???
 
-  override protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
+  override protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L] = ???
 }

@@ -49,7 +49,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeArc(this) with ClassicWeightedLink
 
-  override protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onInit(): ClassicAlgorithmStepOutcome[V, L] = {
     askForStartVertex() match {
       case Some(startVertex) =>
         pathVertexes =
@@ -78,11 +78,11 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printLegend(console: OutputConsole): Unit = {
+  override protected def printLegend(): Unit = {
     console.writeln("Vbar", "Vertex added to the shortest path in the current step")
   }
 
-  override protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextPathVertex, nextPathLength) =
       fringe.map(vertex =>
         vertex -> _pathLengthByVertex(vertex)
@@ -123,7 +123,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       GoOn(graph)
   }
 
-  override protected def printAfterMainStep(console: OutputConsole): Unit = {
+  override protected def printAfterMainStep(): Unit = {
     nextPathVertex.foreach(nextPathVertex => {
       console.writeln(
         "Vbar",
@@ -131,19 +131,19 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       )
     })
 
-    printPathData(graph, console)
+    printPathData(graph)
 
-    super.printAfterMainStep(console)
+    super.printAfterMainStep()
   }
 
-  private def printPathData(graph: G, console: OutputConsole): Unit = {
+  private def printPathData(graph: G): Unit = {
     console.writeln("Path vertexes", pathVertexes.map(_.name))
     console.writeln("Path edges", pathArcs.toAnchorStrings(graph))
     console.writeln("Path length", pathArcs.totalWeight)
   }
 
-  override protected def printConclusion(console: OutputConsole): Unit = {
-    printPathData(graph, console)
+  override protected def printConclusion(): Unit = {
+    printPathData(graph)
   }
 
   override def hasInPartialSolution(vertex: SppRuntimeVertex): Boolean =
