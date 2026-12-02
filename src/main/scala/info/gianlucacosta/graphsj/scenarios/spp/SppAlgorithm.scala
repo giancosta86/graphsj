@@ -82,7 +82,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     console.writeln("Vbar", "Vertex added to the shortest path in the current step")
   }
 
-  override protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextPathVertex, nextPathLength) =
       fringe.map(vertex =>
         vertex -> _pathLengthByVertex(vertex)
@@ -123,7 +123,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       GoOn(graph)
   }
 
-  override protected def printAfterMainStep(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+  override protected def printAfterMainStep(graph: G, console: OutputConsole): Unit = {
     nextPathVertex.foreach(nextPathVertex => {
       console.writeln(
         "Vbar",
@@ -133,7 +133,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
     printPathData(graph, console)
 
-    super.printAfterMainStep(stepIndex, graph, console)
+    super.printAfterMainStep(graph, console)
   }
 
   private def printPathData(graph: G, console: OutputConsole): Unit = {
@@ -142,7 +142,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     console.writeln("Path length", pathArcs.totalWeight)
   }
 
-  override protected def printConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+  override protected def printConclusion(graph: G, console: OutputConsole): Unit = {
     printPathData(graph, console)
   }
 

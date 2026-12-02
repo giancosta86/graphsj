@@ -9,7 +9,7 @@ class FordFulkersonDesignController
     with EditVertexName
     with EditLinkWeightAndCapacity {
 
-  override protected val enforceLimitedCapacity: Boolean =
+  override protected val enforceFiniteCapacity: Boolean =
     false
 
   override protected def createVertex(): ClassicDesignVertex =

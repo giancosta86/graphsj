@@ -23,5 +23,5 @@ class ClassicAlgorithmPipeline(verbose: Boolean) extends ClassicAlgorithm(verbos
 
   override protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
 
-  override protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
+  override protected def onMainStep(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
 }

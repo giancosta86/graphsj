@@ -103,7 +103,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
   }
 
-  protected override def printGraphSnapshot(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+  protected override def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
     console.writeln(
       "W",
       treeVertexes.sortedNames
@@ -119,10 +119,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       treeEdges.toAnchorStrings(graph)
     )
 
-    super.printGraphSnapshot(stepIndex, graph, console)
+    super.printGraphSnapshot(graph, console)
   }
 
-  override protected def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextTreeVertex, nextTreeEdge) =
       fringe
         .map(vertex => {
@@ -170,13 +170,13 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printAfterMainStep(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+  override protected def printAfterMainStep(graph: G, console: OutputConsole): Unit = {
     console.writeln("Vbar", nextTreeVertex.name)
 
-    super.printAfterMainStep(stepIndex, graph, console)
+    super.printAfterMainStep(graph, console)
   }
 
-  override protected def printConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+  override protected def printConclusion(graph: G, console: OutputConsole): Unit = {
     console.writeln(
       "Branches of the spanning tree",
       treeEdges.toAnchorStrings(graph)
