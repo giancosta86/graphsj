@@ -111,7 +111,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
           // Just do nothing
       }
 
-      stepOutcome.toStepResult
+      (_graph, stepOutcome.hasNextStep)
     } catch {
       case e: Exception =>
         handleException(e)
@@ -126,8 +126,10 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     val initOutcome =
       onInit()
 
-    _graph =
-      initOutcome.graph
+    initOutcome.graph.foreach(updatedGraph =>
+      _graph =
+        updatedGraph
+    )
 
     if (initOutcome.canProceed && verbose) {
       runWithVirtualConsole(printLegend) { text =>
@@ -206,8 +208,10 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     val mainStepOutcome =
       onMainStep()
 
-    _graph =
-      mainStepOutcome.graph
+    mainStepOutcome.graph.foreach(updatedGraph =>
+      _graph =
+        updatedGraph
+    )
 
     if (mainStepOutcome.canProceed && verbose) {
       runWithVirtualConsole(printAfterMainStep) {text =>

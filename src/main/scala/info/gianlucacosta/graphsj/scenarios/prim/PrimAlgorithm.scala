@@ -75,9 +75,9 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
             )
             .toMap
 
-        GoOn(graph)
+        GoOn()
       case None =>
-        Cancel(graph)
+        Cancel()
     }
   }
 
@@ -164,9 +164,9 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     })
 
     if (fringe.isEmpty) {
-      Conclude(graph)
+      Conclude()
     } else {
-      GoOn(graph)
+      GoOn()
     }
   }
 

@@ -72,9 +72,9 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
             )
               .toMap
 
-        GoOn(graph)
+        GoOn()
       case None =>
-        Cancel(graph)
+        Cancel()
     }
   }
 
@@ -118,9 +118,9 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     })
 
     if (fringe.isEmpty)
-      Conclude(graph)
+      Conclude()
     else
-      GoOn(graph)
+      GoOn()
   }
 
   override protected def printSnapshot(): Unit = {

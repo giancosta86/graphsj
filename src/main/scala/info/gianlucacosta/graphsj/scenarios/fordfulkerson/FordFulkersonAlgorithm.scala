@@ -56,10 +56,10 @@ class FordFulkersonAlgorithm(verbose: Boolean)
         this.stopVertex =
           stopVertex
 
-        GoOn(graph)
+        GoOn()
 
       case None =>
-        Cancel(graph)
+        Cancel()
     }
   }
 
@@ -77,13 +77,13 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   }
 
   private def updateLabels(): Outcome =
-    GoOn(graph)
+    GoOn()
 
   private def findAugmentingPaths(): Outcome = {
-    GoOn(graph)
+    GoOn()
   }
 
   private def updateFlow(): Outcome = {
-    GoOn(graph)
+    GoOn()
   }
 }
