@@ -15,9 +15,16 @@ sealed trait ClassicAlgorithmStepOutcome[V <: ClassicRuntimeVertex, L <: Classic
     canProceed && !conclusionReached
 }
 
-case class GoOn[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
-   graph: Option[Graph[V, L]] =
-      None
+object GoOn {
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](): GoOn[V, L] =
+    GoOn(None)
+
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](graph: Graph[V, L]): GoOn[V, L] =
+    GoOn(Some(graph))
+}
+
+case class GoOn[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
+   graph: Option[Graph[V, L]]
 ) extends ClassicAlgorithmStepOutcome[V, L] {
   override val canProceed: Boolean =
     true
@@ -26,9 +33,16 @@ case class GoOn[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
     false
 }
 
-case class Conclude[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
-  graph: Option[Graph[V, L]] =
-    None
+object Conclude {
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](): Conclude[V, L] =
+    Conclude(None)
+
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](graph: Graph[V, L]): Conclude[V, L] =
+    Conclude(Some(graph))
+}
+
+case class Conclude[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
+  graph: Option[Graph[V, L]]
 ) extends ClassicAlgorithmStepOutcome[V, L] {
   override val canProceed: Boolean =
     true
@@ -37,7 +51,15 @@ case class Conclude[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
     true
 }
 
-case class Cancel[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](
+object Cancel {
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](): Cancel[V, L] =
+    Cancel(None)
+
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](graph: Graph[V, L]): Cancel[V, L] =
+    Cancel(Some(graph))
+}
+
+case class Cancel[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
   graph: Option[Graph[V, L]] =
     None
 ) extends ClassicAlgorithmStepOutcome[V, L] {
