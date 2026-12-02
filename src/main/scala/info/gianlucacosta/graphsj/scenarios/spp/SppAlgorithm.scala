@@ -49,8 +49,8 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeArc(this) with ClassicWeightedLink
 
-  override protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
-    askForStartVertex(graph) match {
+  override protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+    askForStartVertex() match {
       case Some(startVertex) =>
         pathVertexes =
           List(startVertex)
@@ -78,11 +78,11 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printLegend(graph: G, console: OutputConsole): Unit = {
+  override protected def printLegend(console: OutputConsole): Unit = {
     console.writeln("Vbar", "Vertex added to the shortest path in the current step")
   }
 
-  override protected def onMainStep(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextPathVertex, nextPathLength) =
       fringe.map(vertex =>
         vertex -> _pathLengthByVertex(vertex)
@@ -123,7 +123,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       GoOn(graph)
   }
 
-  override protected def printAfterMainStep(graph: G, console: OutputConsole): Unit = {
+  override protected def printAfterMainStep(console: OutputConsole): Unit = {
     nextPathVertex.foreach(nextPathVertex => {
       console.writeln(
         "Vbar",
@@ -133,7 +133,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
     printPathData(graph, console)
 
-    super.printAfterMainStep(graph, console)
+    super.printAfterMainStep(console)
   }
 
   private def printPathData(graph: G, console: OutputConsole): Unit = {
@@ -142,7 +142,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     console.writeln("Path length", pathArcs.totalWeight)
   }
 
-  override protected def printConclusion(graph: G, console: OutputConsole): Unit = {
+  override protected def printConclusion(console: OutputConsole): Unit = {
     printPathData(graph, console)
   }
 

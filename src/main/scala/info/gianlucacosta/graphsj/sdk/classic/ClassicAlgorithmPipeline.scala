@@ -21,7 +21,7 @@ class ClassicAlgorithmPipeline(verbose: Boolean) extends ClassicAlgorithm(verbos
 
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L = ???
 
-  override protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
+  override protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
 
-  override protected def onMainStep(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
+  override protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = ???
 }

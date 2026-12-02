@@ -45,6 +45,12 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   def stepIndex: Int =
     _stepIndex
 
+  private var _graph: G =
+    _
+
+  def graph: G =
+    _graph
+
   override def runStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): (VisualGraph, Boolean) = {
     _stepIndex =
       stepIndex
@@ -53,18 +59,21 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       val stepOutcome: ClassicAlgorithmStepOutcome[V, L] =
         stepIndex match {
           case 0 =>
-            runInitStep(graph, console)
+            _graph =
+              createRuntimeGraph(graph.downcast)
+
+            runInitStep(console)
 
           case _ =>
-            runMainStep(graph, console)
+            runMainStep(console)
         }
 
       stepOutcome match {
         case Conclude(_) =>
-          handleConclusion(graph, console)
+          handleConclusion(console)
 
         case Cancel(_) =>
-          handleCancellation(graph, console)
+          handleCancellation(console)
 
         case _ =>
           // Just do nothing
@@ -79,21 +88,21 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     }
   }
 
-  private def runInitStep(graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
-    val runtimeGraph: G =
-      createRuntimeGraph(graph.downcast)
-
-    checkRequirements(runtimeGraph)
+  private def runInitStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+    checkRequirements()
 
     val initOutcome =
-      onInit(runtimeGraph, console)
+      onInit(console)
+
+    _graph =
+      initOutcome.graph
 
     if (initOutcome.canProceed && verbose) {
       {
         val virtualConsole =
           new BufferedOutputConsole
 
-        printLegend(initOutcome.graph, virtualConsole)
+        printLegend(virtualConsole)
 
         virtualConsole.withNonEmptyText(text => {
           console.writeHeader("Legend")
@@ -107,7 +116,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         val virtualConsole =
           new BufferedOutputConsole
 
-        printAfterInit(initOutcome.graph, virtualConsole)
+        printAfterInit(virtualConsole)
 
         virtualConsole.withNonEmptyText(text => {
           console.writeln()
@@ -135,32 +144,32 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
   protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L
 
-  protected def checkRequirements(graph: G): Unit = {
+  protected def checkRequirements(): Unit = {
     require(
-      graph.nonEmpty,
+      _graph.nonEmpty,
       "The graph cannot be empty!"
     )
 
     require(
-      graph.isolatedVertexes.isEmpty,
+      _graph.isolatedVertexes.isEmpty,
       "The graph must not have isolated vertexes!"
     )
   }
 
-  protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
+  protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
 
-  protected def printLegend(graph: G, console: OutputConsole): Unit = {}
+  protected def printLegend(console: OutputConsole): Unit = {}
 
-  protected def printAfterInit(graph: G, console: OutputConsole): Unit = {
-    printGraphSnapshot(graph, console)
+  protected def printAfterInit(console: OutputConsole): Unit = {
+    printGraphSnapshot(console)
   }
 
-  protected def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
+  protected def printGraphSnapshot(console: OutputConsole): Unit = {
     console.writeln()
     console.writeln("Vertex labels:")
     console.writeln()
 
-    graph
+    _graph
       .vertexes
       .toList
       .sortBy(_.name)
@@ -169,7 +178,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       })
   }
 
-  private def runMainStep(graph: VisualGraph, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  private def runMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     if (verbose) {
       console.writeln()
       console.writeHeader("Step " + stepIndex);
@@ -177,13 +186,16 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     }
 
     val mainStepOutcome =
-      onMainStep(graph.downcast, console)
+      onMainStep(console)
+
+    _graph =
+      mainStepOutcome.graph
 
     if (mainStepOutcome.canProceed && verbose) {
       val virtualConsole =
         new BufferedOutputConsole
 
-      printAfterMainStep(mainStepOutcome.graph, virtualConsole)
+      printAfterMainStep(virtualConsole)
 
       virtualConsole.withNonEmptyText(text => {
         console.writeln("At the end of the step:")
@@ -196,34 +208,34 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     mainStepOutcome
   }
 
-  protected def onMainStep(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
+  protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L]
 
-  protected def printAfterMainStep(graph: G, console: OutputConsole): Unit = {
-    printGraphSnapshot(graph, console)
+  protected def printAfterMainStep(console: OutputConsole): Unit = {
+    printGraphSnapshot(console)
   }
 
-  private def handleCancellation(graph: VisualGraph, console: OutputConsole): Unit = {
+  private def handleCancellation(console: OutputConsole): Unit = {
     _canceled =
       true
 
     console.writeln()
     console.writeln("*** ALGORITHM CANCELED ***")
 
-    onCancellation(graph.downcast, console)
+    onCancellation(console)
   }
 
-  protected def onCancellation(graph: G, console: OutputConsole): Unit = {}
+  protected def onCancellation(console: OutputConsole): Unit = {}
 
-  private def handleConclusion(graph: VisualGraph, console: OutputConsole): Unit = {
+  private def handleConclusion(console: OutputConsole): Unit = {
     _conclusionReached =
       true
 
-    onConclusion(graph.downcast, console)
+    onConclusion(console)
 
     val virtualConsole =
       new BufferedOutputConsole
 
-    printConclusion(graph.downcast, virtualConsole)
+    printConclusion(virtualConsole)
 
     virtualConsole.withNonEmptyText(text => {
       console.writeln()
@@ -233,9 +245,9 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     })
   }
 
-  protected def onConclusion(graph: G, console: OutputConsole): Unit = {}
+  protected def onConclusion(console: OutputConsole): Unit = {}
 
-  protected def printConclusion(graph: G, console: OutputConsole): Unit = {}
+  protected def printConclusion(console: OutputConsole): Unit = {}
 
   private def handleException(console: OutputConsole, exception: Exception): Unit = {
     console.writeln()
@@ -296,10 +308,10 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     }
   }
 
-  protected def askForStartVertex(graph: G): Option[V] =
+  protected def askForStartVertex(): Option[V] =
     askForVertex(
       vertexPool =
-        graph.vertexes,
+        _graph.vertexes,
       message =
         "Please, choose the start vertex:"
     )

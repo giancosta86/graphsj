@@ -53,8 +53,8 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeEdge(this) with ClassicWeightedLink
 
-  override protected def onInit(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
-    askForStartVertex(graph) match {
+  override protected def onInit(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+    askForStartVertex() match {
       case Some(startVertex) =>
         treeVertexes =
           Set(startVertex)
@@ -81,7 +81,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printLegend(graph: G, console: OutputConsole): Unit = {
+  override protected def printLegend(console: OutputConsole): Unit = {
     console.writeln(
       "V",
       "The graph vertexes"
@@ -103,7 +103,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
   }
 
-  protected override def printGraphSnapshot(graph: G, console: OutputConsole): Unit = {
+  protected override def printGraphSnapshot(console: OutputConsole): Unit = {
     console.writeln(
       "W",
       treeVertexes.sortedNames
@@ -119,10 +119,10 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       treeEdges.toAnchorStrings(graph)
     )
 
-    super.printGraphSnapshot(graph, console)
+    super.printGraphSnapshot(console)
   }
 
-  override protected def onMainStep(graph: G, console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(console: OutputConsole): ClassicAlgorithmStepOutcome[V, L] = {
     val (nextTreeVertex, nextTreeEdge) =
       fringe
         .map(vertex => {
@@ -170,13 +170,13 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     }
   }
 
-  override protected def printAfterMainStep(graph: G, console: OutputConsole): Unit = {
+  override protected def printAfterMainStep(console: OutputConsole): Unit = {
     console.writeln("Vbar", nextTreeVertex.name)
 
-    super.printAfterMainStep(graph, console)
+    super.printAfterMainStep(console)
   }
 
-  override protected def printConclusion(graph: G, console: OutputConsole): Unit = {
+  override protected def printConclusion(console: OutputConsole): Unit = {
     console.writeln(
       "Branches of the spanning tree",
       treeEdges.toAnchorStrings(graph)
