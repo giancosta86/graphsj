@@ -53,7 +53,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeEdge(this) with ClassicWeightedLink
 
-  override protected def onInit(): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onInit(): Outcome = {
     askForStartVertex() match {
       case Some(startVertex) =>
         treeVertexes =
@@ -122,7 +122,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     super.printSnapshot()
   }
 
-  override protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(): Outcome = {
     val (nextTreeVertex, nextTreeEdge) =
       fringe
         .map(vertex => {

@@ -49,7 +49,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeArc(this) with ClassicWeightedLink
 
-  override protected def onInit(): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onInit(): Outcome = {
     askForStartVertex() match {
       case Some(startVertex) =>
         pathVertexes =
@@ -82,7 +82,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     console.writeln("Vbar", "Vertex added to the shortest path in the current step")
   }
 
-  override protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L] = {
+  override protected def onMainStep(): Outcome = {
     val (nextPathVertex, nextPathLength) =
       fringe.map(vertex =>
         vertex -> _pathLengthByVertex(vertex)

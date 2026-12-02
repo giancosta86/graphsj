@@ -27,6 +27,9 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   final type G =
     Graph[V, L]
 
+  final type Outcome =
+    ClassicAlgorithmStepOutcome[V, L]
+
   private var _canceled: Boolean =
     false
 
@@ -85,7 +88,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       console
 
     try {
-      val stepOutcome: ClassicAlgorithmStepOutcome[V, L] =
+      val stepOutcome: Outcome =
         stepIndex match {
           case 0 =>
             _graph =
@@ -117,7 +120,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     }
   }
 
-  private def runInitStep(): ClassicAlgorithmStepOutcome[V, L] = {
+  private def runInitStep(): Outcome = {
     checkRequirements()
 
     val initOutcome =
@@ -171,7 +174,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     )
   }
 
-  protected def onInit(): ClassicAlgorithmStepOutcome[V, L]
+  protected def onInit(): Outcome
 
   protected def printLegend(): Unit = {}
 
@@ -193,7 +196,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       })
   }
 
-  private def runMainStep(): ClassicAlgorithmStepOutcome[V, L] = {
+  private def runMainStep(): Outcome = {
     if (verbose) {
       _console.writeln()
       _console.writeHeader("Step " + stepIndex);
@@ -218,7 +221,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     mainStepOutcome
   }
 
-  protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L]
+  protected def onMainStep(): Outcome
 
   protected def printAfterMainStep(): Unit = {
     printSnapshot()
