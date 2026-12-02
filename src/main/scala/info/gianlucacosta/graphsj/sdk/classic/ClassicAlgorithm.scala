@@ -57,7 +57,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def console: OutputConsole =
     _console
 
-  private def runWithVirtualConsole(methodUsingVirtualConsole: () => Unit)(blockHandlingNonEmptyText: String => Unit): Unit = {
+  private def runWithVirtualConsole(methodUsingVirtualConsole: () => Unit)(nonEmptyTextHandler: String => Unit): Unit = {
     val actualConsole =
       _console
 
@@ -70,7 +70,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
       methodUsingVirtualConsole()
 
-      virtualConsole.withNonEmptyText(blockHandlingNonEmptyText)
+      virtualConsole.withNonEmptyText(nonEmptyTextHandler)
     } finally {
       _console =
         actualConsole
