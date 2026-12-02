@@ -123,6 +123,12 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       GoOn(graph)
   }
 
+  override protected def printSnapshot(): Unit = {
+    printPathData()
+
+    super.printSnapshot()
+  }
+
   override protected def printAfterMainStep(): Unit = {
     nextPathVertex.foreach(nextPathVertex => {
       console.writeln(
@@ -131,19 +137,17 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       )
     })
 
-    printPathData(graph)
-
     super.printAfterMainStep()
   }
 
-  private def printPathData(graph: G): Unit = {
+  private def printPathData(): Unit = {
     console.writeln("Path vertexes", pathVertexes.map(_.name))
     console.writeln("Path edges", pathArcs.toAnchorStrings(graph))
     console.writeln("Path length", pathArcs.totalWeight)
   }
 
   override protected def printConclusion(): Unit = {
-    printPathData(graph)
+    printPathData()
   }
 
   override def hasInPartialSolution(vertex: SppRuntimeVertex): Boolean =

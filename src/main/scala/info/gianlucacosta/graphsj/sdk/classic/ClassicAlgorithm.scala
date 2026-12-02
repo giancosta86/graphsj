@@ -176,10 +176,10 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def printLegend(): Unit = {}
 
   protected def printAfterInit(): Unit = {
-    printGraphSnapshot()
+    printSnapshot()
   }
 
-  protected def printGraphSnapshot(): Unit = {
+  protected def printSnapshot(): Unit = {
     _console.writeln()
     _console.writeln("Vertex labels:")
     _console.writeln()
@@ -221,7 +221,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def onMainStep(): ClassicAlgorithmStepOutcome[V, L]
 
   protected def printAfterMainStep(): Unit = {
-    printGraphSnapshot()
+    printSnapshot()
   }
 
   private def handleCancellation(): Unit = {
