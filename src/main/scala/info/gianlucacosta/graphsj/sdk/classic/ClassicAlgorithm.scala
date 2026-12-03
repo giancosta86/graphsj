@@ -64,20 +64,20 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     val actualConsole =
       _console
 
-    try {
-      val virtualConsole =
-        new BufferedOutputConsole
+    val virtualConsole =
+      new BufferedOutputConsole
 
+    try {
       _console =
         virtualConsole
 
       methodUsingVirtualConsole()
-
-      virtualConsole.withNonEmptyText(nonEmptyTextHandler)
     } finally {
       _console =
         actualConsole
     }
+
+    virtualConsole.withNonEmptyText(nonEmptyTextHandler)
   }
 
   override def runStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): (VisualGraph, Boolean) = {
