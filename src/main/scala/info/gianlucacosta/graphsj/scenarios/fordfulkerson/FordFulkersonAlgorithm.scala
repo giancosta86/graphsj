@@ -290,6 +290,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
         )
 
       case 0 =>
+        console.writeln("The flows of the arcs in the augmenting path have been updated by ±absoluteDelta.")
     }
 
     super.printAfterMainStep()
