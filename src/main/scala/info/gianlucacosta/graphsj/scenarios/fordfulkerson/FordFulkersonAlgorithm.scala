@@ -38,12 +38,6 @@ class FordFulkersonAlgorithm(verbose: Boolean)
       .head
       .capacity
 
-  private var exploredVertexes: Set[V] =
-    Set()
-
-  def isExplored(vertex: V): Boolean =
-    exploredVertexes.contains(vertex)
-
   private var tagsByVertex: Map[V, Tag] =
     Map()
 
@@ -52,6 +46,17 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
   private def isTagged(vertex: V): Boolean =
     tagsByVertex.contains(vertex)
+
+  private var exploredVertexes: Set[V] =
+    Set()
+
+  def isExplored(vertex: V): Boolean =
+    exploredVertexes.contains(vertex)
+
+  private def getUpdatedFringe: List[V] =
+    (tagsByVertex.keySet -- exploredVertexes)
+      .toList
+      .sortBy(_.name)
 
   private var augmentingPathVertexes: Set[V] =
     Set()
@@ -128,12 +133,9 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     exploredVertexes =
       Set()
 
-    def fringe: List[V] =
-      (tagsByVertex.keySet -- exploredVertexes)
-        .toList
-        .sortBy(_.name)
+    var fringe: List[V] =
+      getUpdatedFringe
 
-    //TODO! Optimize fringe handling - the double call below?
     while (fringe.nonEmpty && !isTagged(stopVertex)) {
       val currentVertex =
         fringe.head
@@ -192,6 +194,9 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
       exploredVertexes +=
         currentVertex
+
+      fringe =
+        getUpdatedFringe
     }
 
     if (isTagged(stopVertex))
@@ -201,20 +206,20 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   }
 
   private def findAugmentingPaths(): Outcome = {
+    absoluteFlowDelta =
+      tagsByVertex(stopVertex).delta
+
     var currentVertex =
       stopVertex
 
     def currentTag: Tag =
       tagsByVertex(currentVertex)
 
-    absoluteFlowDelta =
-      currentTag.delta
-
     do {
       val nextVertex =
         currentTag.vertex
 
-      val (currentAnchors, flowDelta) =
+      val (currentAnchors, currentFlowDelta) =
         currentTag match {
           case _: Plus =>
             (
@@ -238,7 +243,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
         currentVertex
 
       flowDeltaByArc +=
-        currentArc -> flowDelta
+        currentArc -> currentFlowDelta
 
       currentVertex =
         nextVertex
@@ -270,10 +275,13 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   override protected def printAfterMainStep(): Unit = {
     stepIndex % 3 match {
       case 1 =>
-        //Just do nothing
+        console.writeln("The vertex labels have been updated.")
 
       case 2 =>
-        console.writeln("Absolute delta", absoluteFlowDelta)
+        console.writeln(
+          "Absolute flow delta",
+          absoluteFlowDelta
+        )
 
         console.writeln()
 
@@ -290,7 +298,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
         )
 
       case 0 =>
-        console.writeln("The flows of the arcs in the augmenting path have been updated by ±absoluteDelta.")
+        console.writeln("The flows of the arcs in the augmenting path have been updated.")
     }
 
     super.printAfterMainStep()
@@ -326,7 +334,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     augmentingPathArcs.contains(link)
 
   override def hasInConclusion(vertex: V): Boolean =
-    tagsByVertex.contains(vertex)
+    isTagged(vertex)
 
   override def hasInConclusion(link: ClassicRuntimeArc with ClassicWeightedLink): Boolean =
     cutArcs.contains(link)
