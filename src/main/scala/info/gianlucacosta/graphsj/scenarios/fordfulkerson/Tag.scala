@@ -5,8 +5,8 @@ import info.gianlucacosta.helios.mathutils.Numbers
 
 sealed trait Tag {
   protected val sign: String
-  protected val vertex: FordFulkersonRuntimeVertex
-  protected val delta: Weight
+  val vertex: FordFulkersonRuntimeVertex
+  val delta: Weight
 
   override def toString: String =
     s"[${sign}${vertex.name};${Numbers.smartString(delta)}]"

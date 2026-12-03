@@ -4,7 +4,7 @@ import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.eighthbridge.core.undirected.UndirectedAnchors
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Conclude, GoOn}
 
 class FordFulkersonAlgorithm(verbose: Boolean)
   extends ClassicAlgorithm(verbose) {
@@ -32,6 +32,12 @@ class FordFulkersonAlgorithm(verbose: Boolean)
       .head
       .weight
 
+  private def capacityBetween(anchors: (V,V)): Weight =
+    graph
+      .getLinksBetween(anchors)
+      .head
+      .capacity
+
   private var exploredVertexes: Set[V] =
     Set()
 
@@ -47,6 +53,26 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   private def isTagged(vertex: V): Boolean =
     tagsByVertex.contains(vertex)
 
+  private var augmentingPathVertexes: Set[V] =
+    Set()
+
+  private var flowDeltaByArc: Map[L, Weight] =
+    Map()
+
+  private def augmentingPathArcs: Set[L] =
+    flowDeltaByArc.keySet
+
+  private var _cutArcs: Set[L] =
+    Set()
+
+  def cutArcs: Set[L] =
+    _cutArcs
+
+  def maxFlow: Weight =
+    cutArcs
+      .map(_.capacity)
+      .sum
+
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new FordFulkersonRuntimeVertex(this)
 
@@ -61,11 +87,6 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
         this.stopVertex =
           stopVertex
-
-        tagsByVertex =
-          Map(
-            startVertex -> Plus(startVertex, Weight.PositiveInfinity)
-          )
 
         GoOn()
 
@@ -87,14 +108,182 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     }
   }
 
-  private def updateLabels(): Outcome =
-    GoOn()
+  private def updateLabels(): Outcome = {
+    augmentingPathVertexes =
+      Set()
+
+    flowDeltaByArc =
+      Map()
+
+    tagsByVertex =
+      Map(
+        startVertex ->
+          Plus(startVertex, Weight.PositiveInfinity)
+      )
+
+    exploredVertexes =
+      Set()
+
+    def fringe: List[V] =
+      (tagsByVertex.keySet -- exploredVertexes)
+        .toList
+        .sortBy(_.name)
+
+    //TODO! Optimize fringe handling - the double call below?
+    while (fringe.nonEmpty && !isTagged(stopVertex)) {
+      val currentVertex =
+        fringe.head
+
+      val currentDelta =
+        tagsByVertex(currentVertex).delta
+
+      graph
+        .getSuccessors(currentVertex)
+        .filter(!isTagged(_))
+        .foreach(successor => {
+          val anchors =
+            currentVertex -> successor
+
+          val currentFlow =
+            flowBetween(anchors)
+
+          val currentCapacity =
+            capacityBetween(anchors)
+
+          if (currentFlow < currentCapacity) {
+            tagsByVertex +=
+              successor ->
+                Plus(
+                  currentVertex,
+                  Math.min(
+                    currentDelta,
+                    currentCapacity - currentFlow
+                  )
+                )
+          }
+        })
+
+      graph
+        .getPredecessors(currentVertex)
+        .filter(!isTagged(_))
+        .foreach(predecessor => {
+          val anchors =
+            predecessor -> currentVertex
+
+          val currentFlow =
+            flowBetween(anchors)
+
+          if (currentFlow > 0) {
+            tagsByVertex +=
+              predecessor ->
+                Minus(
+                  currentVertex,
+                  Math.min(
+                    currentDelta,
+                    currentFlow
+                  )
+                )
+          }
+        })
+
+      exploredVertexes +=
+        currentVertex
+    }
+
+    if (isTagged(stopVertex))
+      GoOn()
+    else
+      Conclude()
+  }
 
   private def findAugmentingPaths(): Outcome = {
+    var currentVertex =
+      stopVertex
+
+    def currentTag: Tag =
+      tagsByVertex(currentVertex)
+
+    val stopDelta =
+      currentTag.delta
+
+    do {
+      val nextVertex =
+        currentTag.vertex
+
+      val (currentAnchors, flowDelta) =
+        currentTag match {
+          case _: Plus =>
+            (
+              nextVertex -> currentVertex,
+              stopDelta
+            )
+
+          case _: Minus =>
+            (
+              currentVertex -> nextVertex,
+              -stopDelta
+            )
+        }
+
+      val currentArc =
+        graph
+          .getLinksBetween(currentAnchors)
+          .head
+
+      augmentingPathVertexes +=
+        currentVertex
+
+      flowDeltaByArc +=
+        currentArc -> flowDelta
+
+      currentVertex =
+        nextVertex
+    } while (currentVertex != startVertex)
+
+    augmentingPathVertexes +=
+      startVertex
+
     GoOn()
   }
 
   private def updateFlow(): Outcome = {
-    GoOn()
+    val updatedLinks: List[L] =
+      flowDeltaByArc
+        .map {
+          case (arc, flowDelta) =>
+            arc.setWeight(
+              arc.weight + flowDelta
+            )
+        }
+        .toList
+
+    val updatedGraph =
+      graph.updateLinks(updatedLinks:_*)
+
+    GoOn(updatedGraph)
   }
+
+  override protected def onConclusion(): Unit = {
+    _cutArcs =
+      graph
+        .links
+        .filter(arc => {
+          val (source, target) =
+            graph.getAnchorPair(arc).get
+
+          isTagged(source) && !isTagged(target)
+        })
+  }
+
+  override def hasInPartialSolution(vertex: V): Boolean =
+    augmentingPathVertexes.contains(vertex)
+
+  override def hasInPartialSolution(link: L): Boolean =
+    augmentingPathArcs.contains(link)
+
+  override def hasInConclusion(vertex: V): Boolean =
+    tagsByVertex.contains(vertex)
+
+  override def hasInConclusion(link: ClassicRuntimeArc with ClassicWeightedLink): Boolean =
+    cutArcs.contains(link)
 }
