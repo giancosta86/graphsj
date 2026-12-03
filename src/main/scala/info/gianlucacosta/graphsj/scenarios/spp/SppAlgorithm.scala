@@ -43,7 +43,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   private var nextPathVertex: Option[V] =
     None
 
-  override protected def createRuntimeVertex(designVertex: DesignV): SppRuntimeVertex =
+  override protected def createRuntimeVertex(designVertex: DesignV): V =
     new SppRuntimeVertex(this)
 
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
@@ -150,9 +150,9 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     printPathData()
   }
 
-  override def hasInPartialSolution(vertex: SppRuntimeVertex): Boolean =
+  override def hasInPartialSolution(vertex: V): Boolean =
     pathVertexes.contains(vertex)
 
-  override def hasInPartialSolution(link: ClassicRuntimeArc with ClassicWeightedLink): Boolean =
+  override def hasInPartialSolution(link: L): Boolean =
     pathArcs.contains(link)
 }

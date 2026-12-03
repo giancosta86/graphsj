@@ -47,7 +47,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
   private var nextTreeVertex: V = _
 
-  override protected def createRuntimeVertex(designVertex: DesignV): PrimRuntimeVertex =
+  override protected def createRuntimeVertex(designVertex: DesignV): V =
     new PrimRuntimeVertex(this)
 
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
@@ -197,5 +197,5 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override def hasInPartialSolution(link: L): Boolean =
     treeEdges.contains(link)
 
-  override def hasInConclusion(link: ClassicRuntimeEdge with ClassicWeightedLink): Boolean = super.hasInConclusion(link)
+  override def hasInConclusion(link: L): Boolean = super.hasInConclusion(link)
 }
