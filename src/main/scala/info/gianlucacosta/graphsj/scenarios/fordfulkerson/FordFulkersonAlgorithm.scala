@@ -56,6 +56,9 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   private var augmentingPathVertexes: Set[V] =
     Set()
 
+  private var absoluteFlowDelta: Weight =
+    _
+
   private var flowDeltaByArc: Map[L, Weight] =
     Map()
 
@@ -70,6 +73,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
   def maxFlow: Weight =
     cutArcs
+      .toList
       .map(_.capacity)
       .sum
 
@@ -203,7 +207,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     def currentTag: Tag =
       tagsByVertex(currentVertex)
 
-    val stopDelta =
+    absoluteFlowDelta =
       currentTag.delta
 
     do {
@@ -215,13 +219,13 @@ class FordFulkersonAlgorithm(verbose: Boolean)
           case _: Plus =>
             (
               nextVertex -> currentVertex,
-              stopDelta
+              absoluteFlowDelta
             )
 
           case _: Minus =>
             (
               currentVertex -> nextVertex,
-              -stopDelta
+              -absoluteFlowDelta
             )
         }
 
@@ -263,6 +267,34 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     GoOn(updatedGraph)
   }
 
+  override protected def printAfterMainStep(): Unit = {
+    stepIndex % 3 match {
+      case 1 =>
+        //Just do nothing
+
+      case 2 =>
+        console.writeln("Absolute delta", absoluteFlowDelta)
+
+        console.writeln()
+
+        console.writeln(
+          "Augmenting path vertexes",
+          augmentingPathVertexes.sortedNames
+        )
+
+        console.writeln()
+
+        console.writeln(
+          "Augmenting path arcs",
+          augmentingPathArcs.toAnchorStrings(graph)
+        )
+
+      case 0 =>
+    }
+
+    super.printAfterMainStep()
+  }
+
   override protected def onConclusion(): Unit = {
     _cutArcs =
       graph
@@ -273,6 +305,17 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
           isTagged(source) && !isTagged(target)
         })
+  }
+
+  override protected def printConclusion(): Unit = {
+    console.writeln(
+      "Cut arcs",
+      cutArcs.toAnchorStrings(graph)
+    )
+
+    console.writeln()
+
+    console.writeln("Max flow", maxFlow)
   }
 
   override def hasInPartialSolution(vertex: V): Boolean =
