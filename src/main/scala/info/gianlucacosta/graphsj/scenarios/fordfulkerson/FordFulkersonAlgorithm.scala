@@ -35,8 +35,14 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   private var exploredVertexes: Set[V] =
     Set()
 
+  def isExplored(vertex: V): Boolean =
+    exploredVertexes.contains(vertex)
+
   private var tagsByVertex: Map[V, Tag] =
     Map()
+
+  def getTag(vertex: V): Option[Tag] =
+    tagsByVertex.get(vertex)
 
   private def isTagged(vertex: V): Boolean =
     tagsByVertex.contains(vertex)
@@ -55,6 +61,11 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
         this.stopVertex =
           stopVertex
+
+        tagsByVertex =
+          Map(
+            startVertex -> Plus(startVertex, Weight.PositiveInfinity)
+          )
 
         GoOn()
 
