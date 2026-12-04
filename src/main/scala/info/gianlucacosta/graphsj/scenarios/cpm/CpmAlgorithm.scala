@@ -2,7 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
-import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeArc, ClassicRuntimeLink, ClassicRuntimeVertex}
+import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 
 class CpmAlgorithm(verbose: Boolean)
   extends ClassicAlgorithm(verbose)
@@ -17,13 +17,13 @@ class CpmAlgorithm(verbose: Boolean)
     CpmRuntimeVertex
 
   override type L =
-    ClassicRuntimeArc
+    CpmRuntimeArc
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new CpmRuntimeVertex(this)
 
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
-    new ClassicRuntimeArc(this)
+    new CpmRuntimeArc(this)
 
   override protected def checkRequirements(): Unit = {
     super.checkRequirements()
