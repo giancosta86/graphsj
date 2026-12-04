@@ -20,14 +20,11 @@ class CpmDesignController
     new PlainVertexNode(graphCanvas, vertex)
 
   override def editLink(link: VisualLink): Unit = {
-    val currentArc =
+    val cpmArc =
       link.asInstanceOf[CpmDesignArc]
 
-    getUpdatedActivity(currentArc.activity)
+    getUpdatedActivity(cpmArc.activity)
       .foreach(updatedActivity => {
-        val updatedArc =
-          currentArc.setActivity(updatedActivity)
-
         val duplicatedName: Boolean =
           updatedActivity.exists(updatedActivity =>
             graph
@@ -39,12 +36,15 @@ class CpmDesignController
                   .map(_.name)
                   .getOrElse("") == updatedActivity.name
               )
-              .exists(_ != updatedArc)
+              .exists(_ != cpmArc)
           )
 
         if (duplicatedName) {
           Alerts.showWarning("Another activity having the same name already exists!")
         } else {
+          val updatedArc =
+            cpmArc.setActivity(updatedActivity)
+
           graph =
             graph.updateLink(updatedArc)
         }
@@ -64,14 +64,20 @@ class CpmDesignController
     askForName(initialName) match {
       case Some(updatedName) =>
         if (updatedName.nonEmpty) {
-          askForDuration(initialDuration).map(updatedDuration =>
-            if (updatedDuration > 0)
-              Some(
-                Activity(updatedName, updatedDuration)
-              )
-            else
+          askForDuration(initialDuration) match {
+            case Some(updatedDuration) =>
+              if (updatedDuration > 0) {
+                Some(
+                  Some(
+                    Activity(updatedName, updatedDuration)
+                  )
+                )
+              } else
+                Some(None)
+
+            case None =>
               None
-          )
+          }
         } else
           Some(None)
 
