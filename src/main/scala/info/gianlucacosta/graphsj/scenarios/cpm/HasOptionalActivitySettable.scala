@@ -1,8 +1,8 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
-import info.gianlucacosta.eighthbridge.core.facets.{Prototype, TimestampedPrototype}
+import info.gianlucacosta.helios.facets.TimestampedFacet
 
-trait HasOptionalActivitySettable extends TimestampedPrototype with HasOptionalActivity {
+trait HasOptionalActivitySettable extends TimestampedFacet with HasOptionalActivity {
   private var _activity: Option[Activity] =
     None
 
