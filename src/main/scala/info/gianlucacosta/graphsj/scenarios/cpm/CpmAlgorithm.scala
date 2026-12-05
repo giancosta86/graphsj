@@ -3,6 +3,7 @@ package info.gianlucacosta.graphsj.scenarios.cpm
 import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, Conclude, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
+import info.gianlucacosta.helios.mathutils.Numbers
 
 class CpmAlgorithm(verbose: Boolean)
   extends ClassicAlgorithm(verbose)
@@ -173,5 +174,64 @@ class CpmAlgorithm(verbose: Boolean)
         activityStatsByLink +=
           activityLink -> activityStats
       })
+  }
+
+  override protected def printConclusion(): Unit = {
+    console.writeHeader("Activity Table")
+    console.writeln()
+
+    val activitiesAndStats =
+      activityLinks
+        .toList
+        .map(link =>
+          link.activity.get -> activityStatsByLink(link)
+        )
+        .sortBy(_._1.name)
+
+    activitiesAndStats.foreach {
+      case (activity, stats) =>
+        val lineBuilder =
+          new StringBuilder
+
+        lineBuilder.append(activity)
+
+        lineBuilder.append(" --> ")
+
+        lineBuilder.append("EST=")
+        lineBuilder.append(Numbers.smartString(stats.earlyStartTime))
+
+        lineBuilder.append(" ")
+
+        lineBuilder.append("LST=")
+        lineBuilder.append(Numbers.smartString(stats.lateStartTime))
+
+        lineBuilder.append(" ")
+
+        lineBuilder.append("S=")
+        lineBuilder.append(Numbers.smartString(stats.float))
+
+        lineBuilder.append(" ")
+
+        lineBuilder.append("CRIT?")
+        lineBuilder.append(
+          if (stats.isCritical)
+            "Y"
+          else
+            "N"
+        )
+
+        console.writeln(lineBuilder.toString)
+    }
+
+    console.writeln()
+
+    val criticalActivityNames: List[String] =
+      activitiesAndStats
+        .collect {
+          case (activity, stats) if stats.isCritical =>
+            activity.name
+        }
+
+    console.writeln("Critical activities", criticalActivityNames)
   }
 }
