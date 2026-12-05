@@ -7,6 +7,8 @@ case class ActivityStats(
                         earlyStartTime: Weight,
                         lateStartTime: Weight
                         ) {
+  require(earlyStartTime <= lateStartTime)
+
   val float: Weight =
     lateStartTime - earlyStartTime
 

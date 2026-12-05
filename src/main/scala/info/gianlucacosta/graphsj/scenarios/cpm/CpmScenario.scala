@@ -8,6 +8,9 @@ import info.gianlucacosta.graphsj.sdk.scenarios.{DirectedGraphScenario}
 object CpmScenario {
   val Name: String =
     "Task management (CPM)"
+
+  private val StylesResourceUrl =
+    getClass.getResource("CpmStyles.css")
 }
 
 class CpmScenario
@@ -15,6 +18,9 @@ class CpmScenario
     with DirectedGraphScenario {
   override val name: String =
     CpmScenario.Name
+
+  override def stylesheets: List[String] =
+    CpmScenario.StylesResourceUrl.toExternalForm :: super.stylesheets
 
   override def createAlgorithm(): Algorithm =
     new CpmAlgorithm(verbose)

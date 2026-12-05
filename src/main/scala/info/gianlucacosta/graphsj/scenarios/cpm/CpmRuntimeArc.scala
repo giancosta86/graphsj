@@ -7,6 +7,10 @@ class CpmRuntimeArc(algorithm: CpmAlgorithm)
   extends ClassicRuntimeArc(algorithm)
   with CpmArc
   with HasWeight {
+  override def styleClasses: Set[String] =
+    super[ClassicRuntimeArc].styleClasses ++
+      super[CpmArc].styleClasses
+
   override def weight: Weight =
     activity
       .map(_.duration)
