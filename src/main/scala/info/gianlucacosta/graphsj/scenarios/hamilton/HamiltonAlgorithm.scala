@@ -29,7 +29,10 @@ class HamiltonAlgorithm(verbose: Boolean)
     Map()
 
   private var reversedTourVertexes: List[V] =
-    List()
+    Nil
+
+  private var reversedTourLinks: List[L] =
+    Nil
 
   private def currentVertex: V =
     reversedTourVertexes.head
@@ -147,6 +150,14 @@ class HamiltonAlgorithm(verbose: Boolean)
           currentVertex ->
             (fringeByVertex(currentVertex) - nextVertex)
 
+        val linkToAdd =
+          graph
+            .getLinksBetween(currentVertex, nextVertex)
+            .head
+
+        reversedTourLinks =
+          linkToAdd :: reversedTourLinks
+
         reversedTourVertexes =
           nextVertex :: reversedTourVertexes
 
@@ -168,6 +179,9 @@ class HamiltonAlgorithm(verbose: Boolean)
           reversedTourVertexes =
             reversedTourVertexes.tail
 
+          reversedTourLinks =
+            reversedTourLinks.tail
+
           if (reversedTourVertexes.nonEmpty) {
             console.writeln()
             console.writeln("Backtracking...")
@@ -182,4 +196,13 @@ class HamiltonAlgorithm(verbose: Boolean)
         }
     }
   }
+
+  override def hasInPartialSolution(vertex: HamiltonRuntimeVertex): Boolean =
+    reversedTourVertexes.contains(vertex)
+
+  override def hasInPartialSolution(link: HamiltonRuntimeArc): Boolean =
+    reversedTourLinks.contains(link)
+
+  override def hasInConclusion(vertex: HamiltonRuntimeVertex): Boolean =
+    true
 }
