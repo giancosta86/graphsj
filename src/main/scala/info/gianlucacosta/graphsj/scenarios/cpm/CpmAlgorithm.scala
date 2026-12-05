@@ -1,9 +1,8 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Conclude, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, Conclude, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
-import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 
 class CpmAlgorithm(verbose: Boolean)
   extends ClassicAlgorithm(verbose)
@@ -34,6 +33,17 @@ class CpmAlgorithm(verbose: Boolean)
 
   def getMaxTime(vertex: V): Option[Weight] =
     _maxTimeByVertex.get(vertex)
+
+  def activityLinks: Set[L] =
+    graph
+      .links
+      .filter(_.activity.nonEmpty)
+
+  private var activityStatsByLink: Map[L, ActivityStats] =
+    Map()
+
+  def getActivityStats(link: L): Option[ActivityStats] =
+    activityStatsByLink.get(link)
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new CpmRuntimeVertex(this)
@@ -107,7 +117,7 @@ class CpmAlgorithm(verbose: Boolean)
               _minTimeByVertex(predecessor) +
                 graph.getMinWeightBetween(predecessor, currentVertex)
             )
-            .min
+            .max
 
         _minTimeByVertex +=
           currentVertex -> tMin
@@ -139,6 +149,29 @@ class CpmAlgorithm(verbose: Boolean)
 
         _maxTimeByVertex +=
           currentVertex -> tMax
+      })
+  }
+
+  override def hasInConclusion(link: L): Boolean =
+    getActivityStats(link)
+      .exists(_.isCritical)
+
+  override protected def onConclusion(): Unit = {
+    activityLinks
+      .foreach(activityLink => {
+        val (source, target) =
+          graph.getAnchorPair(activityLink).get
+
+        val activityStats =
+          ActivityStats(
+            earlyStartTime =
+              _minTimeByVertex(source),
+            lateStartTime =
+              _maxTimeByVertex(target) - activityLink.weight
+          )
+
+        activityStatsByLink +=
+          activityLink -> activityStats
       })
   }
 }
