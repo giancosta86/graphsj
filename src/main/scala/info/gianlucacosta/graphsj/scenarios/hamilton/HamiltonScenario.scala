@@ -21,4 +21,7 @@ class HamiltonScenario
 
   override def createDesignController(): GraphCanvasController =
     new HamiltonDesignController
+
+  override def createRuntimeController(): GraphCanvasController =
+    new HamiltonRuntimeController
 }

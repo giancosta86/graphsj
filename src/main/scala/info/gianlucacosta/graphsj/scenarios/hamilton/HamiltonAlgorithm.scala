@@ -131,6 +131,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     fringeByVertex +=
       currentVertex ->
         fringe
+          .toSet
           .filter(fringeVertex => {
             val isSingleSuccessor =
               predecessorsByVertex(fringeVertex)
