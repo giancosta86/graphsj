@@ -23,6 +23,9 @@ class CpmAlgorithm(verbose: Boolean)
   private var sortedVertexes: List[V] =
     Nil
 
+  private var reversedSortedVertexes: List[V] =
+    Nil
+
   private var _minTimeByVertex: Map[V, Weight] =
     Map()
 
@@ -68,7 +71,9 @@ class CpmAlgorithm(verbose: Boolean)
 
   override protected def onInit(): Outcome = {
     val (indexedGraph, reversedSortedVertexes) =
-      graph.fold((graph, List[V]())) {
+      graph.fold(
+        (graph, List[V]())
+      ) {
         case ((cumulatedGraph, cumulatedReversedVertexes), vertex) =>
           val currentIndex =
             cumulatedReversedVertexes.size
@@ -85,10 +90,15 @@ class CpmAlgorithm(verbose: Boolean)
             updatedVertex::cumulatedReversedVertexes
           )
       }
-        .get
+        .getOrElse(
+          throw new Exception("Cannot index the vertexes: there are cycles in the graph!")
+        )
 
     sortedVertexes =
       reversedSortedVertexes.reverse
+
+    this.reversedSortedVertexes =
+      reversedSortedVertexes
 
     GoOn(indexedGraph)
   }
@@ -106,56 +116,51 @@ class CpmAlgorithm(verbose: Boolean)
 
   private def computeMinTimes(): Unit = {
     _minTimeByVertex =
-      Map(sortedVertexes.head -> 0)
+      sortedVertexes
+        .drop(1)
+        .foldLeft(
+          Map[V, Weight](sortedVertexes.head -> 0)
+        )((cumulatedMap, currentVertex) => {
+          val tMin: Weight =
+            graph
+              .getPredecessors(currentVertex)
+              .map(predecessor =>
+                cumulatedMap(predecessor) +
+                  graph.getMinWeightBetween(predecessor, currentVertex)
+              )
+              .max
 
-    sortedVertexes
-      .drop(1)
-      .foreach(currentVertex => {
-        val tMin: Weight =
-          graph
-            .getPredecessors(currentVertex)
-            .map(predecessor =>
-              _minTimeByVertex(predecessor) +
-                graph.getMinWeightBetween(predecessor, currentVertex)
-            )
-            .max
-
-        _minTimeByVertex +=
-          currentVertex -> tMin
-      })
+          cumulatedMap +
+            (currentVertex -> tMin)
+        })
   }
 
   private def computeMaxTimes(): Unit = {
     val lastVertex =
-      sortedVertexes.last
+      reversedSortedVertexes.head
 
     _maxTimeByVertex =
-      Map(
-        lastVertex ->
-          _minTimeByVertex(lastVertex)
-      )
+      reversedSortedVertexes
+        .drop(1)
+        .foldLeft(
+          Map(
+            lastVertex ->
+              _minTimeByVertex(lastVertex)
+          )
+        )((cumulatedMap, currentVertex) => {
+          val tMax: Weight =
+            graph
+              .getSuccessors(currentVertex)
+              .map(successor =>
+                cumulatedMap(successor) -
+                  graph.getMinWeightBetween(currentVertex, successor)
+              )
+              .min
 
-    sortedVertexes
-      .reverse
-      .drop(1)
-      .foreach(currentVertex => {
-        val tMax: Weight =
-          graph
-            .getSuccessors(currentVertex)
-            .map(successor =>
-              _maxTimeByVertex(successor) -
-                graph.getMinWeightBetween(currentVertex, successor)
-            )
-            .min
-
-        _maxTimeByVertex +=
-          currentVertex -> tMax
-      })
+          cumulatedMap +
+            (currentVertex -> tMax)
+        })
   }
-
-  override def hasInConclusion(link: L): Boolean =
-    getActivityStats(link)
-      .exists(_.isCritical)
 
   override protected def onConclusion(): Unit = {
     activityLinks
@@ -180,7 +185,7 @@ class CpmAlgorithm(verbose: Boolean)
     console.writeHeader("Activity Table")
     console.writeln()
 
-    val activitiesAndStats =
+    val sortedActivitiesAndStats =
       activityLinks
         .toList
         .map(link =>
@@ -188,10 +193,12 @@ class CpmAlgorithm(verbose: Boolean)
         )
         .sortBy(_._1.name)
 
-    activitiesAndStats.foreach {
+    sortedActivitiesAndStats.foreach {
       case (activity, stats) =>
         val lineBuilder =
           new StringBuilder
+
+        lineBuilder.append("* ")
 
         lineBuilder.append(activity)
 
@@ -210,15 +217,9 @@ class CpmAlgorithm(verbose: Boolean)
         lineBuilder.append("S=")
         lineBuilder.append(Numbers.smartString(stats.float))
 
-        lineBuilder.append(" ")
-
-        lineBuilder.append("CRIT?")
-        lineBuilder.append(
-          if (stats.isCritical)
-            "Y"
-          else
-            "N"
-        )
+        if (stats.isCritical) {
+          lineBuilder.append(" CRITICAL")
+        }
 
         console.writeln(lineBuilder.toString)
     }
@@ -226,7 +227,7 @@ class CpmAlgorithm(verbose: Boolean)
     console.writeln()
 
     val criticalActivityNames: List[String] =
-      activitiesAndStats
+      sortedActivitiesAndStats
         .collect {
           case (activity, stats) if stats.isCritical =>
             activity.name
@@ -234,4 +235,8 @@ class CpmAlgorithm(verbose: Boolean)
 
     console.writeln("Critical activities", criticalActivityNames)
   }
+
+  override def hasInConclusion(link: L): Boolean =
+    getActivityStats(link)
+      .exists(_.isCritical)
 }
