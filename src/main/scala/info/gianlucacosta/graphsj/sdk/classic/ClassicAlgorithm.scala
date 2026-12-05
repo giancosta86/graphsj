@@ -97,6 +97,9 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
             runInitStep()
 
           case _ =>
+            _graph =
+              graph.downcast
+
             runMainStep()
         }
 
