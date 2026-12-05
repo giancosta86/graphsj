@@ -14,7 +14,7 @@ import scalafx.scene.layout.BorderPane
 import java.io.File
 import java.net.URL
 
-
+//TODO! The algorithm-termination button should have a green check - in lieu of the stop sign - when the conclusion is reached!
 object App extends AppMain[App](classOf[App]) {
   //TODO! Hardwire the current version here!
   val ScenariosApiUrl =

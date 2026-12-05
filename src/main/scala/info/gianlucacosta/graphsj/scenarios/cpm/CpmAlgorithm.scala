@@ -35,7 +35,7 @@ class CpmAlgorithm(verbose: Boolean)
   def getMaxTime(vertex: V): Option[Weight] =
     _maxTimeByVertex.get(vertex)
 
-  def activityLinks: Set[L] =
+  private def activityLinks: Set[L] =
     graph
       .links
       .filter(_.activity.nonEmpty)
