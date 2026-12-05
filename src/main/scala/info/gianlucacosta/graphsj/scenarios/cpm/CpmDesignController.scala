@@ -10,6 +10,13 @@ import info.gianlucacosta.helios.fx.dialogs.{Alerts, InputDialogs}
 class CpmDesignController
   extends ClassicDesignController
     with SingleLink {
+
+  private val DialogConfirmed =
+    Some
+
+  private val DialogCanceled =
+    None
+
   override protected def createVertex(): ClassicDesignVertex =
     new ClassicDesignVertex
 
@@ -23,35 +30,24 @@ class CpmDesignController
     val cpmArc =
       link.asInstanceOf[CpmDesignArc]
 
-    getUpdatedActivity(cpmArc.activity)
+    askForActivity(cpmArc.activity)
       .foreach(updatedActivity => {
-        val duplicatedName: Boolean =
-          updatedActivity.exists(updatedActivity =>
-            graph
-              .links
-              .filter(
-                _
-                  .asInstanceOf[CpmDesignArc]
-                  .activity
-                  .map(_.name)
-                  .getOrElse("") == updatedActivity.name
-              )
-              .exists(_ != cpmArc)
-          )
+        val updatedArc =
+          cpmArc.setActivity(updatedActivity)
 
-        if (duplicatedName) {
+        val duplicatedActivity: Boolean =
+          graph.isActivityDuplicated(updatedArc)
+
+        if (duplicatedActivity) {
           Alerts.showWarning("Another activity having the same name already exists!")
         } else {
-          val updatedArc =
-            cpmArc.setActivity(updatedActivity)
-
           graph =
             graph.updateLink(updatedArc)
         }
       })
   }
 
-  private def getUpdatedActivity(initialActivity: Option[Activity]): Option[Option[Activity]] = {
+  private def askForActivity(initialActivity: Option[Activity]): Option[Option[Activity]] = {
     val (initialName, initialDuration): (String, Weight) =
       initialActivity
         .map(activity =>
@@ -67,22 +63,22 @@ class CpmDesignController
           askForDuration(initialDuration) match {
             case Some(updatedDuration) =>
               if (updatedDuration > 0) {
-                Some(
+                DialogConfirmed(
                   Some(
                     Activity(updatedName, updatedDuration)
                   )
                 )
               } else
-                Some(None)
+                DialogConfirmed(None)
 
             case None =>
-              None
+              DialogCanceled
           }
         } else
-          Some(None)
+          DialogConfirmed(None)
 
       case None =>
-        None
+        DialogCanceled
     }
   }
 
