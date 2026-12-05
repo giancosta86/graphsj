@@ -8,12 +8,18 @@ class CpmRuntimeVertex(algorithm: CpmAlgorithm)
   override def label: String = {
     algorithm.getMinTime(this)
       .map(minTime => {
+        val formattedMinTime =
+          Numbers.smartString(minTime)
+
         algorithm.getMaxTime(this)
-          .map(maxTime =>
-            s"${name} [${Numbers.smartString(minTime)};${Numbers.smartString(maxTime)}]"
-          )
+          .map(maxTime => {
+            val formattedMaxTime =
+              Numbers.smartString(maxTime)
+
+            s"${name} [${formattedMinTime};${formattedMaxTime}]"
+          })
           .getOrElse(
-            s"${name} [${Numbers.smartString(minTime)}]"
+            s"${name} [${formattedMinTime}]"
           )
       })
       .getOrElse(name)

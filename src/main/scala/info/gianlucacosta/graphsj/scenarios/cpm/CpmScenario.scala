@@ -19,6 +19,7 @@ class CpmScenario
   override val name: String =
     CpmScenario.Name
 
+  //TODO! This should probably be revised for enhanced ergonomy
   override def stylesheets: List[String] =
     CpmScenario.StylesResourceUrl.toExternalForm :: super.stylesheets
 

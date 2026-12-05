@@ -7,14 +7,18 @@ class CpmRuntimeArc(algorithm: CpmAlgorithm)
   extends ClassicRuntimeArc(algorithm)
   with CpmArc
   with HasWeight {
-  override def label: String =
+  override def label: String = {
+    val baseLabel =
+      super[CpmArc].label
+
     algorithm
       .getActivityStats(this)
       .map(activityStats =>
-        s"${super.label}\n${activityStats}"
+        s"${baseLabel}\n${activityStats}"
       ).getOrElse(
-        super.label
+        baseLabel
       )
+  }
 
   override def styleClasses: Set[String] =
     super[ClassicRuntimeArc].styleClasses ++
