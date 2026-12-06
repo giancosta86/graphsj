@@ -68,7 +68,11 @@ class HamiltonAlgorithm(verbose: Boolean)
         .get
         .toPair
 
-    fringeByVertex(source)
+    fringeByVertex
+      .getOrElse(
+        source,
+        Set()
+      )
       .contains(target)
   }
 
