@@ -65,13 +65,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       false
   }
 
-  private def fringe: List[V] =
-    currentVertex.map(currentVertex =>
-      (fringeByVertex(currentVertex) -- reversedCircuitVertexes)
-          .toList
-          .sortBy(_.name)
-      )
-      .getOrElse(Nil)
+
 
   private var shouldApplyPruningRules: Boolean =
     false
@@ -224,62 +218,69 @@ class HamiltonAlgorithm(verbose: Boolean)
   }
 
   override protected def onMainStep(): Outcome = {
-    fringe match {
-      case nextVertex :: _ =>
-        fringeByVertex +=
-          currentVertex.get ->
-            (fringeByVertex(currentVertex.get) - nextVertex)
+    currentVertex match {
+      case Some(currentVertex) =>
+        val fringe =
+          fringeByVertex(currentVertex)
+            .toList
+            .sortBy(_.name)
 
-        val linkToAdd =
-          graph
-            .getLinksBetween(currentVertex.get, nextVertex)
-            .head
+        fringe match {
 
-        reversedCircuitVertexes =
-          nextVertex :: reversedCircuitVertexes
+          case nextVertex :: _ =>
+            fringeByVertex +=
+              currentVertex ->
+                (fringeByVertex(currentVertex) - nextVertex)
 
-        reversedCircuitLinks =
-          linkToAdd :: reversedCircuitLinks
-
-        fringeByVertex +=
-          nextVertex -> successorsByVertex(nextVertex)
-
-        if (shouldApplyPruningRules) {
-          applyGlobalPruningRules()
-
-          applyForwardPruningRules(
-            currentVertex =
-              currentVertex.get,
-            nextVertex =
-              nextVertex
-          )
-        }
-
-        GoOn()
-
-      case Nil =>
-        val closingArc: Option[L] =
-          currentVertex.flatMap(currentVertex =>
-            if (reversedCircuitVertexes.size == graph.vertexes.size)
+            val linkToAdd =
               graph
-                .getLinksBetween(currentVertex, startVertex)
-                .headOption
-            else
-              None
-          )
+                .getLinksBetween(currentVertex, nextVertex)
+                .head
 
-        closingArc match {
-          case Some(closingArc) =>
             reversedCircuitVertexes =
-              startVertex :: reversedCircuitVertexes
+              nextVertex :: reversedCircuitVertexes
 
             reversedCircuitLinks =
-              closingArc :: reversedCircuitLinks
+              linkToAdd :: reversedCircuitLinks
 
-            Conclude()
+            fringeByVertex +=
+              nextVertex -> successorsByVertex(nextVertex)
 
-          case None =>
-            backtrack()
+            if (shouldApplyPruningRules) {
+              applyGlobalPruningRules()
+
+              applyForwardPruningRules(
+                currentVertex =
+                  currentVertex,
+                nextVertex =
+                  nextVertex
+              )
+            }
+
+            GoOn()
+
+          case Nil =>
+            val closingArc: Option[L] =
+              if (reversedCircuitVertexes.size == graph.vertexes.size)
+                graph
+                  .getLinksBetween(currentVertex, startVertex)
+                  .headOption
+              else
+                None
+
+            closingArc match {
+              case Some(closingArc) =>
+                reversedCircuitVertexes =
+                  startVertex :: reversedCircuitVertexes
+
+                reversedCircuitLinks =
+                  closingArc :: reversedCircuitLinks
+
+                Conclude()
+
+              case None =>
+                backtrack()
+            }
         }
     }
   }
