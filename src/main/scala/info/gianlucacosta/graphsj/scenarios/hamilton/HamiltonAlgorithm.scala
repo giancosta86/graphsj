@@ -33,17 +33,17 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var reversedCircuitLinks: List[L] =
     Nil
 
-  private var stackOfFringeByVertexBeforeLocalPruning: List[Map[V, Set[V]]] =
-    Nil
-
   private def currentVertex: Option[V] =
     reversedCircuitVertexes.headOption
 
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
+  private var fringeByVertexBackups: List[Map[V, Set[V]]] =
+    Nil
+
   def isDiscarded(vertex: V): Boolean = {
-    if (stepIndex >= 1) {
+    if (fringeByVertex.nonEmpty) {
       currentVertex.exists(currentVertex =>
         (successorsByVertex(currentVertex) -- fringeByVertex(currentVertex))
           .contains(vertex)
@@ -53,7 +53,7 @@ class HamiltonAlgorithm(verbose: Boolean)
   }
 
   def isDiscarded(arc: L): Boolean = {
-    if (stepIndex >= 1) {
+    if (fringeByVertex.nonEmpty) {
       val (source, target) =
         graph.getAnchors(arc)
           .get
@@ -64,8 +64,6 @@ class HamiltonAlgorithm(verbose: Boolean)
     } else
       false
   }
-
-
 
   private var shouldApplyPruningRules: Boolean =
     false
@@ -102,11 +100,11 @@ class HamiltonAlgorithm(verbose: Boolean)
         successorsByVertex =
           graph.successorsByVertex
 
-        reversedCircuitVertexes =
-          List(startVertex)
-
         fringeByVertex =
           successorsByVertex
+
+        reversedCircuitVertexes =
+          List(startVertex)
 
         InputDialogs.askYesNoCancel(
           message =
@@ -177,8 +175,8 @@ class HamiltonAlgorithm(verbose: Boolean)
   }
 
   private def applyForwardPruningRules(currentVertex: V, nextVertex: V): Unit = {
-    stackOfFringeByVertexBeforeLocalPruning =
-      fringeByVertex::stackOfFringeByVertexBeforeLocalPruning
+    fringeByVertexBackups =
+      fringeByVertex::fringeByVertexBackups
 
     fringeByVertex =
       fringeByVertex.map {
@@ -298,10 +296,10 @@ class HamiltonAlgorithm(verbose: Boolean)
           reversedCircuitVertexes.tail
 
         fringeByVertex =
-          stackOfFringeByVertexBeforeLocalPruning.head
+          fringeByVertexBackups.head
 
-        stackOfFringeByVertexBeforeLocalPruning =
-          stackOfFringeByVertexBeforeLocalPruning.tail
+        fringeByVertexBackups =
+          fringeByVertexBackups.tail
 
         console.writeln()
         console.writeln(s"Backtracking to vertex '${currentVertex.name}'...")
