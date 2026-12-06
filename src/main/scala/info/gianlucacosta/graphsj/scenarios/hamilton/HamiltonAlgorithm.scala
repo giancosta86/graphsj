@@ -71,6 +71,9 @@ class HamiltonAlgorithm(verbose: Boolean)
   override protected def onInit(): Outcome =
     askForStartVertex() match {
       case Some(startVertex) =>
+        this.startVertex =
+          startVertex
+
         predecessorsByVertex =
           graph.predecessorsByVertex
 
@@ -120,7 +123,7 @@ class HamiltonAlgorithm(verbose: Boolean)
         fringeByVertex +=
           currentVertex -> Set(singleVertex)
 
-      case one :: another :: _ =>
+      case _ :: _ :: _ =>
         fringeByVertex +=
           currentVertex -> Set()
 
@@ -144,6 +147,8 @@ class HamiltonAlgorithm(verbose: Boolean)
           })
   }
 
+  override protected def printAfterInit(): Unit = {}
+
   override protected def onMainStep(): Outcome = {
     fringe match {
       case nextVertex :: _ =>
@@ -156,11 +161,11 @@ class HamiltonAlgorithm(verbose: Boolean)
             .getLinksBetween(currentVertex, nextVertex)
             .head
 
-        reversedTourLinks =
-          linkToAdd :: reversedTourLinks
-
         reversedTourVertexes =
           nextVertex :: reversedTourVertexes
+
+        reversedTourLinks =
+          linkToAdd :: reversedTourLinks
 
         fringeByVertex +=
           nextVertex -> successorsByVertex(nextVertex)
@@ -170,32 +175,64 @@ class HamiltonAlgorithm(verbose: Boolean)
         GoOn()
 
       case Nil =>
-        if (
-          reversedTourVertexes.size == graph.vertexes.size
-          &&
-            graph.getLinksBetween(currentVertex, startVertex).nonEmpty
-        ) {
-          Conclude()
-        } else {
-          reversedTourVertexes =
-            reversedTourVertexes.tail
+        val closingArc: Option[L] =
+          if (reversedTourVertexes.size == graph.vertexes.size)
+            graph
+              .getLinksBetween(currentVertex, startVertex)
+              .headOption
+          else
+            None
 
-          reversedTourLinks =
-            reversedTourLinks.tail
+        closingArc match {
+          case Some(closingArc) =>
+            reversedTourLinks =
+              closingArc :: reversedTourLinks
 
-          if (reversedTourVertexes.nonEmpty) {
-            console.writeln()
-            console.writeln("Backtracking...")
+            Conclude()
 
-            GoOn()
-          } else {
-            console.writeln()
-            console.writeln("*** NO SOLUTION CAN BE FOUND ***")
+          case None =>
+            reversedTourLinks =
+              if (reversedTourLinks.nonEmpty)
+                reversedTourLinks.tail
+              else
+                reversedTourLinks
 
-            Cancel()
-          }
+            reversedTourVertexes =
+              reversedTourVertexes.tail
+
+            if (reversedTourVertexes.nonEmpty) {
+              console.writeln()
+              console.writeln(s"Backtracking to vertex '${currentVertex.name}'...")
+
+              GoOn()
+            } else {
+              console.writeln()
+              console.writeln("*** NO SOLUTION CAN BE FOUND ***")
+
+              Cancel()
+            }
         }
     }
+  }
+
+  override protected def printAfterMainStep(): Unit = {
+    if (!conclusionReached) {
+      console.writeln(
+        "Arcs in the partial cycle",
+        reversedTourLinks
+          .reverse
+          .toAnchorStrings(graph)
+      )
+    }
+  }
+
+  override protected def printConclusion(): Unit = {
+    console.writeln(
+      "Arcs in the cycle",
+      reversedTourLinks
+        .reverse
+        .toAnchorStrings(graph)
+    )
   }
 
   override def hasInPartialSolution(vertex: HamiltonRuntimeVertex): Boolean =
@@ -206,4 +243,7 @@ class HamiltonAlgorithm(verbose: Boolean)
 
   override def hasInConclusion(vertex: HamiltonRuntimeVertex): Boolean =
     true
+
+  override def hasInConclusion(link: HamiltonRuntimeArc): Boolean =
+    reversedTourLinks.contains(link)
 }
