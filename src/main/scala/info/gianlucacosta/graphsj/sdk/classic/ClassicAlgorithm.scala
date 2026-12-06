@@ -129,6 +129,8 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     val initOutcome =
       onInit()
 
+    setFlagsFromOutcome(initOutcome)
+
     initOutcome.graph.foreach(updatedGraph =>
       _graph =
         updatedGraph
@@ -152,6 +154,14 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     }
 
     initOutcome
+  }
+
+  private def setFlagsFromOutcome(outcome: Outcome): Unit = {
+    _conclusionReached =
+      outcome.isInstanceOf[Conclude[_, _]]
+
+    _canceled =
+      outcome.isInstanceOf[Cancel[_, _]]
   }
 
   protected def createRuntimeGraph(designGraph: DesignG): G =
@@ -211,6 +221,8 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     val mainStepOutcome =
       onMainStep()
 
+    setFlagsFromOutcome(mainStepOutcome)
+
     mainStepOutcome.graph.foreach(updatedGraph =>
       _graph =
         updatedGraph
@@ -235,9 +247,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   }
 
   private def handleCancellation(): Unit = {
-    _canceled =
-      true
-
     _console.writeln()
     _console.writeln("*** ALGORITHM CANCELED ***")
 
@@ -247,9 +256,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def onCancellation(): Unit = {}
 
   private def handleConclusion(): Unit = {
-    _conclusionReached =
-      true
-
     onConclusion()
 
     runWithVirtualConsole(printConclusion) { text =>
