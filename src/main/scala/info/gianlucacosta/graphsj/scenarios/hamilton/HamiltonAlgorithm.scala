@@ -185,6 +185,9 @@ class HamiltonAlgorithm(verbose: Boolean)
 
         closingArc match {
           case Some(closingArc) =>
+            reversedTourVertexes =
+              startVertex :: reversedTourVertexes
+
             reversedTourLinks =
               closingArc :: reversedTourLinks
 
@@ -218,20 +221,20 @@ class HamiltonAlgorithm(verbose: Boolean)
   override protected def printAfterMainStep(): Unit = {
     if (!conclusionReached) {
       console.writeln(
-        "Arcs in the partial cycle",
-        reversedTourLinks
+        "Vertexes in the partial cycle",
+        reversedTourVertexes
           .reverse
-          .toAnchorStrings(graph)
+          .map(_.name)
       )
     }
   }
 
   override protected def printConclusion(): Unit = {
     console.writeln(
-      "Arcs in the cycle",
-      reversedTourLinks
+      "Vertexes in the Hamiltonian cycle",
+      reversedTourVertexes
         .reverse
-        .toAnchorStrings(graph)
+        .map(_.name)
     )
   }
 
