@@ -15,6 +15,7 @@ class HamiltonRuntimeVertex(algorithm: HamiltonAlgorithm)
       } else
         Set()
 
-    super.styleClasses ++ hamiltonClasses
+    super.styleClasses ++
+      hamiltonClasses
   }
 }
