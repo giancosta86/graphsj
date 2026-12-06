@@ -33,6 +33,9 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var reversedCircuitLinks: List[L] =
     Nil
 
+  private var stackOfFringeByVertexBeforeLocalPruning: List[Map[V, Set[V]]] =
+    Nil
+
   private def currentVertex: Option[V] =
     reversedCircuitVertexes.headOption
 
@@ -133,7 +136,9 @@ class HamiltonAlgorithm(verbose: Boolean)
             this.shouldApplyPruningRules =
               shouldApplyPruningRules
 
-            tryToApplyGlobalPruningRules()
+            if (shouldApplyPruningRules) {
+              applyGlobalPruningRules()
+            }
 
             GoOn()
 
@@ -145,11 +150,7 @@ class HamiltonAlgorithm(verbose: Boolean)
         Cancel()
     }
 
-  private def tryToApplyGlobalPruningRules(): Unit = {
-    if (!shouldApplyPruningRules) {
-      return
-    }
-
+  private def applyGlobalPruningRules(): Unit = {
     currentVertex.foreach(currentVertex => {
       var fringeForCurrentVertex: Set[V] =
         fringeByVertex.getOrElse(
@@ -196,8 +197,45 @@ class HamiltonAlgorithm(verbose: Boolean)
     })
   }
 
+  private def applyForwardPruningRules(currentVertex: V, nextVertex: V): Unit = {
+    stackOfFringeByVertexBeforeLocalPruning =
+      fringeByVertex::stackOfFringeByVertexBeforeLocalPruning
+
+    fringeByVertex =
+      fringeByVertex.map {
+        case (vertex, vertexFringe) =>
+          vertex ->
+            (
+              if (vertex == currentVertex)
+                Set(nextVertex)
+              else
+                vertexFringe - nextVertex
+            )
+      }
+  }
+
   override protected def printSnapshot(): Unit = {
-    //TODO! Print data here!
+    console.writeln(
+      "Current vertex",
+      currentVertex
+        .map(_.name)
+        .getOrElse("ø")
+    )
+
+    console.writeln()
+
+    console.writeln("FRINGE BY VERTEX:")
+
+    fringeByVertex
+      .keySet
+      .toList
+      .sortBy(_.name)
+      .foreach(keyVertex =>
+        console.writeln(
+          keyVertex.name,
+          fringeByVertex(keyVertex).sortedNames
+        )
+      )
   }
 
   override protected def onMainStep(): Outcome = {
@@ -221,7 +259,16 @@ class HamiltonAlgorithm(verbose: Boolean)
         fringeByVertex +=
           nextVertex -> successorsByVertex(nextVertex)
 
-        tryToApplyGlobalPruningRules()
+        if (shouldApplyPruningRules) {
+          applyGlobalPruningRules()
+
+          applyForwardPruningRules(
+            currentVertex =
+              currentVertex.get,
+            nextVertex =
+              nextVertex
+          )
+        }
 
         GoOn()
 
@@ -259,11 +306,17 @@ class HamiltonAlgorithm(verbose: Boolean)
       else
         Nil
 
-    reversedCircuitVertexes =
-      reversedCircuitVertexes.tail
-
     currentVertex match {
       case Some(currentVertex) =>
+        reversedCircuitVertexes =
+          reversedCircuitVertexes.tail
+
+        fringeByVertex =
+          stackOfFringeByVertexBeforeLocalPruning.head
+
+        stackOfFringeByVertexBeforeLocalPruning =
+          stackOfFringeByVertexBeforeLocalPruning.tail
+
         console.writeln()
         console.writeln(s"Backtracking to vertex '${currentVertex.name}'...")
 
