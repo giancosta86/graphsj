@@ -15,7 +15,7 @@
 }
 
 .link.partialSolution .handle {
-    -fx-stroke: #f9cffd;
+    -fx-fill: #f9cffd;
 }
 
 /*
@@ -35,7 +35,7 @@
 }
 
 .link.partialSolution:selected .handle {
-    -fx-stroke: #c095fb;
+    -fx-fill: #c095fb;
 }
 
 
@@ -56,7 +56,7 @@
 }
 
 .link.conclusion .handle {
-    -fx-stroke: #abffb9;
+    -fx-fill: #abffb9;
 }
 
 
