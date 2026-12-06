@@ -42,38 +42,33 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
-  def isDiscarded(vertex: V): Boolean =
-    currentVertex.exists(currentVertex => {
-      val successorsForCurrentVertex =
-        successorsByVertex
-          .getOrElse(
-            currentVertex,
-            Set()
-          )
+  def isDiscarded(vertex: V): Boolean = {
+    if (stepIndex >= 1) {
+      currentVertex.exists(currentVertex => {
+        val successorsForCurrentVertex =
+          successorsByVertex(currentVertex)
 
-      val fringeForCurrentVertex =
-        fringeByVertex
-          .getOrElse(
-            currentVertex,
-            Set()
-          )
+        val fringeForCurrentVertex =
+          fringeByVertex(currentVertex)
 
-      (successorsForCurrentVertex -- fringeForCurrentVertex)
-        .contains(vertex)
-    })
+        (successorsForCurrentVertex -- fringeForCurrentVertex)
+          .contains(vertex)
+      })
+    } else
+      false
+  }
 
   def isDiscarded(arc: L): Boolean = {
-    val (source, target) =
-      graph.getAnchors(arc)
-        .get
-        .toPair
+    if (stepIndex >= 1) {
+      val (source, target) =
+        graph.getAnchors(arc)
+          .get
+          .toPair
 
-    !fringeByVertex
-      .getOrElse(
-        source,
-        Set()
-      )
-      .contains(target)
+      !fringeByVertex(source)
+        .contains(target)
+    } else
+      false
   }
 
   private def fringe: List[V] =
