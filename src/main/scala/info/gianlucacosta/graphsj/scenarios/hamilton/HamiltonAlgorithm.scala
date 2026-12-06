@@ -135,18 +135,19 @@ class HamiltonAlgorithm(verbose: Boolean)
       var fringeForCurrentVertex: Set[V] =
         fringeByVertex(currentVertex)
 
-      val vertexesWithOnePredecessor =
-        fringeForCurrentVertex.filter(
-          predecessorsByVertex(_).size == 1
-        )
+      val unexploredVertexesWithOnePredecessor =
+        (fringeForCurrentVertex -- reversedCircuitVertexes)
+          .filter(
+            predecessorsByVertex(_).size == 1
+          )
 
-      vertexesWithOnePredecessor.size match {
+      unexploredVertexesWithOnePredecessor.size match {
         case 0 =>
           //Just do nothing
 
         case 1 =>
           val singleVertex =
-            vertexesWithOnePredecessor.head
+            unexploredVertexesWithOnePredecessor.head
 
           fringeForCurrentVertex =
             Set(singleVertex)
@@ -174,7 +175,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     })
   }
 
-  private def applyForwardPruningRules(currentVertex: V, nextVertex: V): Unit = {
+  private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
     fringeByVertexBackups =
       fringeByVertex::fringeByVertexBackups
 
@@ -247,7 +248,7 @@ class HamiltonAlgorithm(verbose: Boolean)
             if (shouldApplyPruningRules) {
               applyGlobalPruningRules()
 
-              applyForwardPruningRules(
+              applyForwardStepPruningRules(
                 currentVertex =
                   currentVertex,
                 nextVertex =
@@ -303,6 +304,10 @@ class HamiltonAlgorithm(verbose: Boolean)
 
         console.writeln()
         console.writeln(s"Backtracking to vertex '${currentVertex.name}'...")
+
+        if (shouldApplyPruningRules) {
+          applyGlobalPruningRules()
+        }
 
         GoOn()
 
