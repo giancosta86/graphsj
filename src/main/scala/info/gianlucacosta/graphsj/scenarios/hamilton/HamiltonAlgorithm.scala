@@ -68,13 +68,8 @@ class HamiltonAlgorithm(verbose: Boolean)
         .get
         .toPair
 
-    fringeByVertex.get(source) match {
-      case Some(sourceFringe) =>
-        !sourceFringe.contains(target)
-
-      case None =>
-        false
-    }
+    fringeByVertex(source)
+      .contains(target)
   }
 
   private def fringe: List[V] =
@@ -124,7 +119,7 @@ class HamiltonAlgorithm(verbose: Boolean)
           List(startVertex)
 
         fringeByVertex =
-          Map(startVertex -> successorsByVertex(startVertex))
+          successorsByVertex
 
         InputDialogs.askYesNoCancel(
           message =
@@ -153,10 +148,7 @@ class HamiltonAlgorithm(verbose: Boolean)
   private def applyGlobalPruningRules(): Unit = {
     currentVertex.foreach(currentVertex => {
       var fringeForCurrentVertex: Set[V] =
-        fringeByVertex.getOrElse(
-          currentVertex,
-          Set()
-        )
+        fringeByVertex(currentVertex)
 
       val vertexesWithOnePredecessor =
         fringeForCurrentVertex.filter(
