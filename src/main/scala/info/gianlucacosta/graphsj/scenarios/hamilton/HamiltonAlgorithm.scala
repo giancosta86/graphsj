@@ -39,7 +39,7 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
-  private var fringeByVertexBackups: List[Map[V, Set[V]]] =
+  private var fringeVertexesToRestore: List[Map[V, Set[V]]] =
     Nil
 
   def isDiscarded(vertex: V): Boolean = {
@@ -100,11 +100,11 @@ class HamiltonAlgorithm(verbose: Boolean)
         successorsByVertex =
           graph.successorsByVertex
 
-        fringeByVertex =
-          successorsByVertex
-
         reversedCircuitVertexes =
           List(startVertex)
+
+        fringeByVertex =
+          successorsByVertex.mapValues(_ - startVertex)
 
         InputDialogs.askYesNoCancel(
           message =
@@ -135,19 +135,19 @@ class HamiltonAlgorithm(verbose: Boolean)
       var fringeForCurrentVertex: Set[V] =
         fringeByVertex(currentVertex)
 
-      val unexploredVertexesWithOnePredecessor =
-        (fringeForCurrentVertex -- reversedCircuitVertexes)
+      val fringeVertexesWithOnePredecessor =
+        fringeForCurrentVertex
           .filter(
             predecessorsByVertex(_).size == 1
           )
 
-      unexploredVertexesWithOnePredecessor.size match {
+      fringeVertexesWithOnePredecessor.size match {
         case 0 =>
           //Just do nothing
 
         case 1 =>
           val singleVertex =
-            unexploredVertexesWithOnePredecessor.head
+            fringeVertexesWithOnePredecessor.head
 
           fringeForCurrentVertex =
             Set(singleVertex)
@@ -173,23 +173,6 @@ class HamiltonAlgorithm(verbose: Boolean)
       fringeByVertex +=
         currentVertex -> fringeForCurrentVertex
     })
-  }
-
-  private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
-    fringeByVertexBackups =
-      fringeByVertex::fringeByVertexBackups
-
-    fringeByVertex =
-      fringeByVertex.map {
-        case (vertex, vertexFringe) =>
-          vertex ->
-            (
-              if (vertex == currentVertex)
-                Set(nextVertex)
-              else
-                vertexFringe - nextVertex
-            )
-      }
   }
 
   override protected def printSnapshot(): Unit = {
@@ -225,7 +208,6 @@ class HamiltonAlgorithm(verbose: Boolean)
             .sortBy(_.name)
 
         fringe match {
-
           case nextVertex :: _ =>
             fringeByVertex +=
               currentVertex ->
@@ -243,7 +225,8 @@ class HamiltonAlgorithm(verbose: Boolean)
               linkToAdd :: reversedCircuitLinks
 
             fringeByVertex +=
-              nextVertex -> successorsByVertex(nextVertex)
+              nextVertex ->
+                (successorsByVertex(nextVertex) -- reversedCircuitVertexes)
 
             if (shouldApplyPruningRules) {
               applyGlobalPruningRules()
@@ -279,37 +262,10 @@ class HamiltonAlgorithm(verbose: Boolean)
 
               case None =>
                 backtrack()
+
+                GoOn()
             }
         }
-    }
-  }
-
-  private def backtrack(): Outcome = {
-    reversedCircuitLinks =
-      if (reversedCircuitLinks.nonEmpty)
-        reversedCircuitLinks.tail
-      else
-        Nil
-
-    currentVertex match {
-      case Some(currentVertex) =>
-        reversedCircuitVertexes =
-          reversedCircuitVertexes.tail
-
-        fringeByVertex =
-          fringeByVertexBackups.head
-
-        fringeByVertexBackups =
-          fringeByVertexBackups.tail
-
-        console.writeln()
-        console.writeln(s"Backtracking to vertex '${currentVertex.name}'...")
-
-        if (shouldApplyPruningRules) {
-          applyGlobalPruningRules()
-        }
-
-        GoOn()
 
       case None =>
         console.writeln()
@@ -317,6 +273,45 @@ class HamiltonAlgorithm(verbose: Boolean)
 
         Cancel()
     }
+  }
+
+  private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
+    fringeVertexesToRestore =
+      fringeByVertex::fringeVertexesToRestore
+
+    fringeByVertex =
+      fringeByVertex.map {
+        case (vertex, vertexFringe) =>
+          vertex ->
+            (
+              if (vertex == currentVertex)
+                Set(nextVertex)
+              else
+                vertexFringe - nextVertex
+              )
+      }
+  }
+
+  private def backtrack(): Unit = {
+    reversedCircuitLinks =
+      if (reversedCircuitLinks.nonEmpty)
+        reversedCircuitLinks.tail
+      else
+        Nil
+
+    reversedCircuitVertexes =
+      reversedCircuitVertexes.tail
+
+    fringeByVertex =
+      fringeVertexesToRestore.head
+
+    fringeVertexesToRestore =
+      fringeVertexesToRestore.tail
+
+
+    console.writeln()
+
+    console.writeln("Backtracking...")
   }
 
   override protected def printAfterMainStep(): Unit = {
