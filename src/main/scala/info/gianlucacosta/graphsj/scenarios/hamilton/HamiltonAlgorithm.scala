@@ -48,22 +48,22 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var shouldApplyOptimizationRules: Boolean =
     _
 
-  def isDiscarded(vertex: V): Boolean = {
-    if (shouldApplyOptimizationRules && reversedTourVertexes.nonEmpty) {
-      successorsByVertex(currentVertex).contains(currentVertex) &&
-        !fringeByVertex(currentVertex).contains(vertex) &&
-        !reversedTourVertexes.contains(vertex)
-    } else
-      false
-  }
+  private var discardedVertexes: Set[V] =
+    Set()
 
-  def isDiscarded(link: L): Boolean =
-    isDiscarded(
-      graph
-      .getAnchors(link)
+  def isDiscarded(vertex: V): Boolean =
+    discardedVertexes.contains(vertex)
+
+  def isDiscarded(link: L): Boolean = {
+    val (source, target) =
+      graph.getAnchors(link)
         .get
-        .second
-    )
+        .toPair
+
+    isDiscarded(target) &&
+      reversedTourVertexes.nonEmpty &&
+      source == currentVertex
+  }
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new HamiltonRuntimeVertex(this)
@@ -162,9 +162,26 @@ class HamiltonAlgorithm(verbose: Boolean)
 
             !isSingleSuccessor
           })
+
+      discardedVertexes =
+        if (reversedTourVertexes.nonEmpty) {
+          successorsByVertex(currentVertex)
+            .filter(successor =>
+              !fringeByVertex(currentVertex).contains(successor) &&
+                !reversedTourVertexes.contains(successor)
+            )
+        } else
+          Set()
   }
 
-  override protected def printAfterInit(): Unit = {}
+  override protected def printSnapshot(): Unit = {
+    if (discardedVertexes.nonEmpty) {
+      console.writeln(
+        "Discarded vertexes",
+        discardedVertexes.sortedNames
+      )
+    }
+  }
 
   override protected def onMainStep(): Outcome = {
     fringe match {
