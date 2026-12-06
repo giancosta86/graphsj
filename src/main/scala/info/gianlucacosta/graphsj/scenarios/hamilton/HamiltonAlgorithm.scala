@@ -39,7 +39,7 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
-  private var fringeVertexesToRestore: List[Map[V, Set[V]]] =
+  private var fringeVertexesToRestoreStack: List[Map[V, Set[V]]] =
     Nil
 
   def isDiscarded(vertex: V): Boolean = {
@@ -193,7 +193,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       .sortBy(_.name)
       .foreach(keyVertex =>
         console.writeln(
-          keyVertex.name,
+          "* " + keyVertex.name,
           fringeByVertex(keyVertex).sortedNames
         )
       )
@@ -276,23 +276,34 @@ class HamiltonAlgorithm(verbose: Boolean)
   }
 
   private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
-    fringeVertexesToRestore =
-      fringeByVertex::fringeVertexesToRestore
-
-    fringeByVertex =
+    val fringeVertexesToRemove: Map[V, Set[V]] =
       fringeByVertex.map {
         case (vertex, vertexFringe) =>
           vertex ->
             (
               if (vertex == currentVertex)
-                Set(nextVertex)
-              else
                 vertexFringe - nextVertex
+              else
+                Set(currentVertex)
               )
+      }
+
+    fringeVertexesToRestoreStack =
+      fringeVertexesToRemove::fringeVertexesToRestoreStack
+
+    fringeByVertex =
+      fringeByVertex.map {
+        case (vertex, vertexFringe) =>
+          vertex ->
+            (vertexFringe -- fringeVertexesToRemove(vertex))
       }
   }
 
   private def backtrack(): Unit = {
+    console.writeln()
+
+    console.writeln("Backtracking...")
+
     reversedCircuitLinks =
       if (reversedCircuitLinks.nonEmpty)
         reversedCircuitLinks.tail
@@ -302,16 +313,20 @@ class HamiltonAlgorithm(verbose: Boolean)
     reversedCircuitVertexes =
       reversedCircuitVertexes.tail
 
+    val fringeVertexesToRestore =
+      fringeVertexesToRestoreStack.head
+
+    fringeVertexesToRestoreStack =
+      fringeVertexesToRestoreStack.tail
+
     fringeByVertex =
-      fringeVertexesToRestore.head
+      fringeByVertex.map {
+        case (vertex, fringeVertexes) =>
+          vertex ->
+            (fringeVertexes ++ fringeVertexesToRestore(vertex))
+      }
 
-    fringeVertexesToRestore =
-      fringeVertexesToRestore.tail
 
-
-    console.writeln()
-
-    console.writeln("Backtracking...")
   }
 
   override protected def printAfterMainStep(): Unit = {
