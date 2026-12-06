@@ -48,6 +48,23 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var shouldApplyOptimizationRules: Boolean =
     _
 
+  def isDiscarded(vertex: V): Boolean = {
+    if (shouldApplyOptimizationRules && reversedTourVertexes.nonEmpty) {
+      successorsByVertex(currentVertex).contains(currentVertex) &&
+        !fringeByVertex(currentVertex).contains(vertex) &&
+        !reversedTourVertexes.contains(vertex)
+    } else
+      false
+  }
+
+  def isDiscarded(link: L): Boolean =
+    isDiscarded(
+      graph
+      .getAnchors(link)
+        .get
+        .second
+    )
+
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new HamiltonRuntimeVertex(this)
 

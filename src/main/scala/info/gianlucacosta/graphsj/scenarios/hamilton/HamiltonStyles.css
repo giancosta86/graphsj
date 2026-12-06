@@ -1,0 +1,17 @@
+.vertex.discarded {
+    -fx-opacity: 0.25;
+}
+
+.vertex.discarded:hover {
+    -fx-opacity: 0.10;
+}
+
+
+.link.discarded {
+    -fx-opacity: 0.25;
+}
+
+.link.discarded:hover {
+    -fx-opacity: 0.10;
+}
+

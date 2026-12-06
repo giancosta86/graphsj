@@ -8,6 +8,9 @@ import info.gianlucacosta.graphsj.sdk.scenarios.DirectedGraphScenario
 object HamiltonScenario {
   val Name: String =
     "Hamiltonian cycles (HC)"
+
+  private val StylesResourceUrl =
+    getClass.getResource("HamiltonStyles.css")
 }
 
 class HamiltonScenario
@@ -15,6 +18,9 @@ class HamiltonScenario
     with DirectedGraphScenario {
   override val name: String =
     HamiltonScenario.Name
+
+  override def stylesheets: List[String] =
+    HamiltonScenario.StylesResourceUrl.toExternalForm :: super.stylesheets
 
   override def createAlgorithm(): Algorithm =
     new HamiltonAlgorithm(verbose)
