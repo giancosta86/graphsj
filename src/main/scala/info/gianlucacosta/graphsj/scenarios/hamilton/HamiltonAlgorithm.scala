@@ -44,16 +44,10 @@ class HamiltonAlgorithm(verbose: Boolean)
 
   def isDiscarded(vertex: V): Boolean = {
     if (stepIndex >= 1) {
-      currentVertex.exists(currentVertex => {
-        val successorsForCurrentVertex =
-          successorsByVertex(currentVertex)
-
-        val fringeForCurrentVertex =
-          fringeByVertex(currentVertex)
-
-        (successorsForCurrentVertex -- fringeForCurrentVertex)
+      currentVertex.exists(currentVertex =>
+        (successorsByVertex(currentVertex) -- fringeByVertex(currentVertex))
           .contains(vertex)
-      })
+      )
     } else
       false
   }
