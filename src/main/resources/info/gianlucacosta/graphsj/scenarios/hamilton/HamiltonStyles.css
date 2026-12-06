@@ -2,11 +2,11 @@
  * VERTEXES
  *----------*/
 
-.vertex.discarded {
+.vertex.pruned {
     -fx-opacity: 0.25;
 }
 
-.vertex.discarded:hover {
+.vertex.pruned:hover {
     -fx-opacity: 0.10;
 }
 
@@ -15,10 +15,10 @@
  * LINKS
  *-------*/
 
-.link.discarded {
+.link.pruned {
     -fx-opacity: 0.25;
 }
 
-.link.discarded:hover {
+.link.pruned:hover {
     -fx-opacity: 0.10;
 }

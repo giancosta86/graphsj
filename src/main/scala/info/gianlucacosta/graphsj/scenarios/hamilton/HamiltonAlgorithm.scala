@@ -1,17 +1,16 @@
 package info.gianlucacosta.graphsj.scenarios.hamilton
 
+import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Conclude, GoOn}
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignLink, ClassicDesignVertex}
-import info.gianlucacosta.helios.fx.dialogs.{Alerts, InputDialogs}
+import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
 class HamiltonAlgorithm(verbose: Boolean)
-  extends ClassicAlgorithm(verbose)
-{
+  extends ClassicAlgorithm(verbose) {
   override type DesignV =
     ClassicDesignVertex
 
   override type DesignL =
-    ClassicDesignLink
+    ClassicDesignArc
 
   override type V =
     HamiltonRuntimeVertex
@@ -22,48 +21,69 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var startVertex: V =
     _
 
-  private var predecessorsByVertex: Map[V,Set[V]] =
+  private var predecessorsByVertex: Map[V, Set[V]] =
     Map()
 
   private var successorsByVertex: Map[V, Set[V]] =
     Map()
 
-  private var reversedTourVertexes: List[V] =
+  private var reversedCircuitVertexes: List[V] =
     Nil
 
-  private var reversedTourLinks: List[L] =
+  private var reversedCircuitLinks: List[L] =
     Nil
 
-  private def currentVertex: V =
-    reversedTourVertexes.head
+  private def currentVertex: Option[V] =
+    reversedCircuitVertexes.headOption
 
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
-  private def fringe: List[V] =
-    (fringeByVertex(currentVertex) -- reversedTourVertexes)
-      .toList
-      .sortBy(_.name)
-
-  private var shouldApplyOptimizationRules: Boolean =
-    _
-
-  private var discardedVertexes: Set[V] =
-    Set()
-
   def isDiscarded(vertex: V): Boolean =
-    discardedVertexes.contains(vertex)
+    currentVertex.exists(currentVertex => {
+      val successorsForCurrentVertex =
+        successorsByVertex
+          .getOrElse(
+            currentVertex,
+            Set()
+          )
 
-  def isDiscarded(link: L): Boolean = {
+      val fringeForCurrentVertex =
+        fringeByVertex
+          .getOrElse(
+            currentVertex,
+            Set()
+          )
+
+      (successorsForCurrentVertex -- fringeForCurrentVertex)
+        .contains(vertex)
+    })
+
+  def isDiscarded(arc: L): Boolean = {
     val (source, target) =
-      graph.getAnchors(link)
+      graph.getAnchors(arc)
         .get
         .toPair
 
-    isDiscarded(target) &&
-      reversedTourVertexes.nonEmpty &&
-      source == currentVertex
+    fringeByVertex.get(source) match {
+      case Some(sourceFringe) =>
+        !sourceFringe.contains(target)
+
+      case None =>
+        false
+    }
   }
+
+  private def fringe: List[V] =
+    currentVertex.map(currentVertex =>
+      (fringeByVertex(currentVertex) -- reversedCircuitVertexes)
+          .toList
+          .sortBy(_.name)
+      )
+      .getOrElse(Nil)
+
+  private var shouldApplyPruningRules: Boolean =
+    false
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new HamiltonRuntimeVertex(this)
@@ -97,23 +117,23 @@ class HamiltonAlgorithm(verbose: Boolean)
         successorsByVertex =
           graph.successorsByVertex
 
-        reversedTourVertexes =
+        reversedCircuitVertexes =
           List(startVertex)
 
         fringeByVertex =
           Map(startVertex -> successorsByVertex(startVertex))
 
         InputDialogs.askYesNoCancel(
-            message =
-              "Enable optimization rules?",
-            header =
-              HamiltonScenario.Name
-          ) match {
-          case Some(shouldApplyOptimizationRules) =>
-            this.shouldApplyOptimizationRules =
-              shouldApplyOptimizationRules
+          message =
+            "Enable pruning rules?",
+          header =
+            HamiltonScenario.Name
+        ) match {
+          case Some(shouldApplyPruningRules) =>
+            this.shouldApplyPruningRules =
+              shouldApplyPruningRules
 
-            tryToApplyOptimizationRules()
+            tryToApplyGlobalPruningRules()
 
             GoOn()
 
@@ -125,138 +145,143 @@ class HamiltonAlgorithm(verbose: Boolean)
         Cancel()
     }
 
-  private def tryToApplyOptimizationRules(): Unit = {
-    if (!shouldApplyOptimizationRules) {
+  private def tryToApplyGlobalPruningRules(): Unit = {
+    if (!shouldApplyPruningRules) {
       return
     }
 
-    val fringeVertexesWithOnePredecessor: List[V] =
-      fringe.filter(
-        predecessorsByVertex(_).size == 1
-      )
+    currentVertex.foreach(currentVertex => {
+      var fringeForCurrentVertex: Set[V] =
+        fringeByVertex.getOrElse(
+          currentVertex,
+          Set()
+        )
 
-    fringeVertexesWithOnePredecessor match {
-      case singleVertex :: Nil =>
-        fringeByVertex +=
-          currentVertex -> Set(singleVertex)
+      val vertexesWithOnePredecessor =
+        fringeForCurrentVertex.filter(
+          predecessorsByVertex(_).size == 1
+        )
 
-      case _ :: _ :: _ =>
-        fringeByVertex +=
-          currentVertex -> Set()
+      vertexesWithOnePredecessor.size match {
+        case 0 =>
+          //Just do nothing
 
-      case _ =>
-        // Just do nothing
-    }
+        case 1 =>
+          val singleVertex =
+            vertexesWithOnePredecessor.head
 
-    fringeByVertex +=
-      currentVertex ->
-        fringe
-          .toSet
+          fringeForCurrentVertex =
+            Set(singleVertex)
+
+        case _ =>
+          fringeForCurrentVertex =
+            Set()
+      }
+
+      fringeForCurrentVertex =
+        fringeForCurrentVertex
           .filter(fringeVertex => {
-            val isSingleSuccessor =
-              predecessorsByVertex(fringeVertex)
+            val isSingleSuccessorOfNonCurrentVertex =
+              (predecessorsByVertex(fringeVertex) - currentVertex)
                 .exists(
                   predecessor =>
                     successorsByVertex(predecessor).size == 1
                 )
 
-            !isSingleSuccessor
+            !isSingleSuccessorOfNonCurrentVertex
           })
 
-      discardedVertexes =
-        if (reversedTourVertexes.nonEmpty) {
-          successorsByVertex(currentVertex)
-            .filter(successor =>
-              !fringeByVertex(currentVertex).contains(successor) &&
-                !reversedTourVertexes.contains(successor)
-            )
-        } else
-          Set()
+      fringeByVertex +=
+        currentVertex -> fringeForCurrentVertex
+    })
   }
 
   override protected def printSnapshot(): Unit = {
-    if (discardedVertexes.nonEmpty) {
-      console.writeln(
-        "Discarded vertexes",
-        discardedVertexes.sortedNames
-      )
-    }
+    //TODO! Print data here!
   }
 
   override protected def onMainStep(): Outcome = {
     fringe match {
       case nextVertex :: _ =>
         fringeByVertex +=
-          currentVertex ->
-            (fringeByVertex(currentVertex) - nextVertex)
+          currentVertex.get ->
+            (fringeByVertex(currentVertex.get) - nextVertex)
 
         val linkToAdd =
           graph
-            .getLinksBetween(currentVertex, nextVertex)
+            .getLinksBetween(currentVertex.get, nextVertex)
             .head
 
-        reversedTourVertexes =
-          nextVertex :: reversedTourVertexes
+        reversedCircuitVertexes =
+          nextVertex :: reversedCircuitVertexes
 
-        reversedTourLinks =
-          linkToAdd :: reversedTourLinks
+        reversedCircuitLinks =
+          linkToAdd :: reversedCircuitLinks
 
         fringeByVertex +=
           nextVertex -> successorsByVertex(nextVertex)
 
-        tryToApplyOptimizationRules()
+        tryToApplyGlobalPruningRules()
 
         GoOn()
 
       case Nil =>
         val closingArc: Option[L] =
-          if (reversedTourVertexes.size == graph.vertexes.size)
-            graph
-              .getLinksBetween(currentVertex, startVertex)
-              .headOption
-          else
-            None
+          currentVertex.flatMap(currentVertex =>
+            if (reversedCircuitVertexes.size == graph.vertexes.size)
+              graph
+                .getLinksBetween(currentVertex, startVertex)
+                .headOption
+            else
+              None
+          )
 
         closingArc match {
           case Some(closingArc) =>
-            reversedTourVertexes =
-              startVertex :: reversedTourVertexes
+            reversedCircuitVertexes =
+              startVertex :: reversedCircuitVertexes
 
-            reversedTourLinks =
-              closingArc :: reversedTourLinks
+            reversedCircuitLinks =
+              closingArc :: reversedCircuitLinks
 
             Conclude()
 
           case None =>
-            reversedTourLinks =
-              if (reversedTourLinks.nonEmpty)
-                reversedTourLinks.tail
-              else
-                reversedTourLinks
-
-            reversedTourVertexes =
-              reversedTourVertexes.tail
-
-            if (reversedTourVertexes.nonEmpty) {
-              console.writeln()
-              console.writeln(s"Backtracking to vertex '${currentVertex.name}'...")
-
-              GoOn()
-            } else {
-              console.writeln()
-              console.writeln("*** NO SOLUTION CAN BE FOUND ***")
-
-              Cancel()
-            }
+            backtrack()
         }
+    }
+  }
+
+  private def backtrack(): Outcome = {
+    reversedCircuitLinks =
+      if (reversedCircuitLinks.nonEmpty)
+        reversedCircuitLinks.tail
+      else
+        Nil
+
+    reversedCircuitVertexes =
+      reversedCircuitVertexes.tail
+
+    currentVertex match {
+      case Some(currentVertex) =>
+        console.writeln()
+        console.writeln(s"Backtracking to vertex '${currentVertex.name}'...")
+
+        GoOn()
+
+      case None =>
+        console.writeln()
+        console.writeln("*** NO SOLUTION CAN BE FOUND ***")
+
+        Cancel()
     }
   }
 
   override protected def printAfterMainStep(): Unit = {
     if (!conclusionReached) {
       console.writeln(
-        "Vertexes in the partial cycle",
-        reversedTourVertexes
+        "Vertexes in the partial circuit",
+        reversedCircuitVertexes
           .reverse
           .map(_.name)
       )
@@ -265,22 +290,22 @@ class HamiltonAlgorithm(verbose: Boolean)
 
   override protected def printConclusion(): Unit = {
     console.writeln(
-      "Vertexes in the Hamiltonian cycle",
-      reversedTourVertexes
+      "Vertexes in the Hamiltonian circuit",
+      reversedCircuitVertexes
         .reverse
         .map(_.name)
     )
   }
 
   override def hasInPartialSolution(vertex: HamiltonRuntimeVertex): Boolean =
-    reversedTourVertexes.contains(vertex)
+    reversedCircuitVertexes.contains(vertex)
 
   override def hasInPartialSolution(link: HamiltonRuntimeArc): Boolean =
-    reversedTourLinks.contains(link)
+    reversedCircuitLinks.contains(link)
 
   override def hasInConclusion(vertex: HamiltonRuntimeVertex): Boolean =
     true
 
   override def hasInConclusion(link: HamiltonRuntimeArc): Boolean =
-    reversedTourLinks.contains(link)
+    reversedCircuitLinks.contains(link)
 }

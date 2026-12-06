@@ -7,7 +7,7 @@ import info.gianlucacosta.graphsj.sdk.scenarios.DirectedGraphScenario
 
 object HamiltonScenario {
   val Name: String =
-    "Hamiltonian cycles (HC)"
+    "Hamiltonian circuits (HC)"
 
   private val StylesResourceUrl =
     getClass.getResource("HamiltonStyles.css")
