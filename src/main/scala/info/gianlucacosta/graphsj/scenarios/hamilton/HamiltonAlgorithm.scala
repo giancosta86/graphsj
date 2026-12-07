@@ -4,6 +4,8 @@ import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicD
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Conclude, GoOn}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
+import scala.collection.mutable
+
 class HamiltonAlgorithm(verbose: Boolean)
   extends ClassicAlgorithm(verbose) {
   override type DesignV =
@@ -39,8 +41,8 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
-  private var fringeVertexesToRestoreStack: List[Map[V, Set[V]]] =
-    Nil
+  private val fringeVertexesToRestore: mutable.Stack[Map[V, Set[V]]] =
+    mutable.Stack[Map[V, Set[V]]]
 
   def isDiscarded(vertex: V): Boolean = {
     if (reversedCircuitVertexes.contains(vertex) || fringeByVertex.isEmpty)
@@ -280,7 +282,7 @@ class HamiltonAlgorithm(verbose: Boolean)
   }
 
   private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
-    val fringeVertexesToRemove: Map[V, Set[V]] =
+    val fringeVertexesToRemoveByVertex: Map[V, Set[V]] =
       fringeByVertex.map {
         case (vertex, vertexFringe) =>
           vertex ->
@@ -292,14 +294,13 @@ class HamiltonAlgorithm(verbose: Boolean)
             )
       }
 
-    fringeVertexesToRestoreStack =
-      fringeVertexesToRemove :: fringeVertexesToRestoreStack
+    fringeVertexesToRestore.push(fringeVertexesToRemoveByVertex)
 
     fringeByVertex =
       fringeByVertex.map {
         case (vertex, vertexFringe) =>
           vertex ->
-            (vertexFringe -- fringeVertexesToRemove(vertex))
+            (vertexFringe -- fringeVertexesToRemoveByVertex(vertex))
       }
   }
 
@@ -320,10 +321,7 @@ class HamiltonAlgorithm(verbose: Boolean)
 
     if (shouldApplyPruningRules) {
       val fringeVertexesToRestoreByVertex =
-        fringeVertexesToRestoreStack.head
-
-      fringeVertexesToRestoreStack =
-        fringeVertexesToRestoreStack.tail
+        fringeVertexesToRestore.pop()
 
       fringeByVertex =
         fringeByVertex.map {
