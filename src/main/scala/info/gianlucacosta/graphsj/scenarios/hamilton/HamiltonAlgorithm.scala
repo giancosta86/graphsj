@@ -43,7 +43,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     Map()
 
   private val fringeVertexesToRestore: mutable.Stack[Map[V, Set[V]]] =
-    mutable.Stack[Map[V, Set[V]]]
+    mutable.Stack[Map[V, Set[V]]]()
 
   def isDiscarded(vertex: V): Boolean = {
     if (reversedCircuitVertexes.contains(vertex) || fringeByVertex.isEmpty)
