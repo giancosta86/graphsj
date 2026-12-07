@@ -5,6 +5,7 @@ import info.gianlucacosta.graphsj.scenarios.fordfulkerson.FordFulkersonScenarioF
 import info.gianlucacosta.graphsj.scenarios.hamilton.HamiltonScenarioFactory
 import info.gianlucacosta.graphsj.scenarios.prim.PrimScenarioFactory
 import info.gianlucacosta.graphsj.scenarios.spp.SppScenarioFactory
+import info.gianlucacosta.graphsj.scenarios.tsp.TspScenarioFactory
 import info.gianlucacosta.graphsj.sdk.ScenarioFactory
 
 import java.io.File
@@ -65,7 +66,8 @@ class ScenarioRepository(baseDirectory: File) {
       /*new PrimScenarioFactory,
       new SppScenarioFactory
       new FordFulkersonScenarioFactory
-      new CpmScenarioFactory*/
-      new HamiltonScenarioFactory
+      new CpmScenarioFactory
+      new HamiltonScenarioFactory*/
+      new TspScenarioFactory
     )
 }
