@@ -43,17 +43,19 @@ class HamiltonAlgorithm(verbose: Boolean)
     Nil
 
   def isDiscarded(vertex: V): Boolean = {
-    if (fringeByVertex.nonEmpty) {
+    if (reversedCircuitVertexes.contains(vertex) || fringeByVertex.isEmpty)
+      false
+    else
       currentVertex.exists(currentVertex =>
-        (successorsByVertex(currentVertex) -- fringeByVertex(currentVertex))
+        !fringeByVertex(currentVertex)
           .contains(vertex)
       )
-    } else
-      false
   }
 
   def isDiscarded(arc: L): Boolean = {
-    if (fringeByVertex.nonEmpty) {
+    if (reversedCircuitLinks.contains(arc) || fringeByVertex.isEmpty)
+      false
+    else {
       val (source, target) =
         graph.getAnchors(arc)
           .get
@@ -61,8 +63,7 @@ class HamiltonAlgorithm(verbose: Boolean)
 
       !fringeByVertex(source)
         .contains(target)
-    } else
-      false
+    }
   }
 
   private var shouldApplyPruningRules: Boolean =
@@ -187,6 +188,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     console.writeln()
 
     console.writeln("FRINGE BY VERTEX:")
+    console.writeln()
 
     fringeByVertex
       .keySet
