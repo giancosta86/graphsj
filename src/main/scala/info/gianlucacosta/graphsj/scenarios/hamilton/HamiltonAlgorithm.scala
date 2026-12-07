@@ -32,11 +32,12 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var reversedCircuitVertexes: List[V] =
     Nil
 
-  private var reversedCircuitLinks: List[L] =
+  private var reversedCircuitArcs: List[L] =
     Nil
 
   private def currentVertex: Option[V] =
-    reversedCircuitVertexes.headOption
+    reversedCircuitVertexes
+      .headOption
 
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
@@ -55,7 +56,7 @@ class HamiltonAlgorithm(verbose: Boolean)
   }
 
   def isDiscarded(arc: L): Boolean = {
-    if (reversedCircuitLinks.contains(arc) || fringeByVertex.isEmpty)
+    if (reversedCircuitArcs.contains(arc) || fringeByVertex.isEmpty)
       false
     else {
       val (source, target) =
@@ -226,8 +227,8 @@ class HamiltonAlgorithm(verbose: Boolean)
             reversedCircuitVertexes =
               nextVertex :: reversedCircuitVertexes
 
-            reversedCircuitLinks =
-              linkToAdd :: reversedCircuitLinks
+            reversedCircuitArcs =
+              linkToAdd :: reversedCircuitArcs
 
             fringeByVertex +=
               nextVertex ->
@@ -260,8 +261,8 @@ class HamiltonAlgorithm(verbose: Boolean)
                 reversedCircuitVertexes =
                   startVertex :: reversedCircuitVertexes
 
-                reversedCircuitLinks =
-                  closingArc :: reversedCircuitLinks
+                reversedCircuitArcs =
+                  closingArc :: reversedCircuitArcs
 
                 Conclude()
 
@@ -310,14 +311,14 @@ class HamiltonAlgorithm(verbose: Boolean)
     console.writeln("Backtracking...")
     console.writeln()
 
-    reversedCircuitLinks =
-      if (reversedCircuitLinks.nonEmpty)
-        reversedCircuitLinks.tail
-      else
-        Nil
-
     reversedCircuitVertexes =
       reversedCircuitVertexes.tail
+
+    reversedCircuitArcs =
+      if (reversedCircuitArcs.nonEmpty)
+        reversedCircuitArcs.tail
+      else
+        Nil
 
     if (shouldApplyPruningRules) {
       val fringeVertexesToRestoreByVertex =
@@ -345,11 +346,11 @@ class HamiltonAlgorithm(verbose: Boolean)
     reversedCircuitVertexes.contains(vertex)
 
   override def hasInPartialSolution(link: HamiltonRuntimeArc): Boolean =
-    reversedCircuitLinks.contains(link)
+    reversedCircuitArcs.contains(link)
 
   override def hasInConclusion(vertex: HamiltonRuntimeVertex): Boolean =
     true
 
   override def hasInConclusion(link: HamiltonRuntimeArc): Boolean =
-    reversedCircuitLinks.contains(link)
+    reversedCircuitArcs.contains(link)
 }
