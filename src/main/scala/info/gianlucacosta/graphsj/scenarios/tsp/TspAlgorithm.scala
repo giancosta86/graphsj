@@ -1,9 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.tsp
 
-import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicWeightedLink, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeEdge
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
 class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
@@ -17,7 +15,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     TspRuntimeVertex
 
   override type L =
-    ClassicRuntimeEdge with ClassicWeightedLink
+    TspRuntimeEdge
 
   private var startVertex: V =
     _
@@ -32,7 +30,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     new TspRuntimeVertex(this)
 
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
-    new ClassicRuntimeEdge(this) with ClassicWeightedLink
+    new TspRuntimeEdge(this)
 
   override protected def onInit(): Outcome = {
     askForStartVertex() match {
@@ -100,11 +98,16 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     currentStrategy
       .exists(_.hasInPartialSolution(link))
 
-  override def hasInConclusion(vertex: TspRuntimeVertex): Boolean =
+  override def hasInConclusion(vertex: V): Boolean =
     currentStrategy
       .exists(_.hasInConclusion(vertex))
 
   override def hasInConclusion(link: L): Boolean =
     currentStrategy
       .exists(_.hasInConclusion(link))
+
+  def getLabel(vertex: V): String =
+    currentStrategy
+      .map(_.getLabel(vertex))
+      .getOrElse(vertex.name)
 }

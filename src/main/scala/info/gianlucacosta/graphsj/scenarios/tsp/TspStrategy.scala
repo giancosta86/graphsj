@@ -28,4 +28,7 @@ trait TspStrategy {
 
   def hasInConclusion(link: L): Boolean =
     hasInPartialSolution(link)
+
+  def getLabel(vertex: V): String =
+    vertex.name
 }
