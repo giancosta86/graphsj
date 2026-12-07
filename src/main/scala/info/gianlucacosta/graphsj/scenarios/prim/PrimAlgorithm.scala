@@ -2,6 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.prim
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.graphsj.sdk.OutputConsole
+import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeEdge
 import info.gianlucacosta.graphsj.sdk.classic._
@@ -53,9 +54,9 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeEdge(this) with ClassicWeightedLink
 
-  override protected def onInit(): Outcome = {
-    askForStartVertex() match {
-      case Some(startVertex) =>
+  override protected def onInit(): Outcome =
+    askForStartVertex()
+      .mapToOutcome(startVertex => {
         treeVertexes =
           Set(startVertex)
 
@@ -76,10 +77,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
             .toMap
 
         GoOn()
-      case None =>
-        Cancel()
-    }
-  }
+      })
 
   override protected def printLegend(): Unit = {
     console.writeln(
