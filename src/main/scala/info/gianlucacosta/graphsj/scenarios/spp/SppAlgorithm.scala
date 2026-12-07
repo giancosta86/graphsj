@@ -2,6 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.spp
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.graphsj.sdk.OutputConsole
+import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 import info.gianlucacosta.graphsj.sdk.classic._
@@ -49,9 +50,9 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeArc(this) with ClassicWeightedLink
 
-  override protected def onInit(): Outcome = {
-    askForStartVertex() match {
-      case Some(startVertex) =>
+  override protected def onInit(): Outcome =
+    askForStartVertex()
+      .mapToOutcome(startVertex => {
         pathVertexes =
           List(startVertex)
 
@@ -73,10 +74,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
               .toMap
 
         GoOn()
-      case None =>
-        Cancel()
-    }
-  }
+      })
 
   override protected def printLegend(): Unit = {
     console.writeln("Vbar", "Vertex added to the shortest path in the current step")
