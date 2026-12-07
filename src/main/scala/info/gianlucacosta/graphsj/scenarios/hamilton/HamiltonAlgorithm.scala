@@ -1,5 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.hamilton
 
+import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Conclude, GoOn}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
@@ -93,8 +94,8 @@ class HamiltonAlgorithm(verbose: Boolean)
   }
 
   override protected def onInit(): Outcome =
-    askForStartVertex() match {
-      case Some(startVertex) =>
+    askForStartVertex()
+      .mapToOutcome(startVertex => {
         this.startVertex =
           startVertex
 
@@ -116,8 +117,8 @@ class HamiltonAlgorithm(verbose: Boolean)
             HamiltonScenario.Name,
           message =
             "Enable pruning rules?"
-        ) match {
-          case Some(shouldApplyPruningRules) =>
+        )
+          .mapToOutcome(shouldApplyPruningRules => {
             this.shouldApplyPruningRules =
               shouldApplyPruningRules
 
@@ -126,14 +127,8 @@ class HamiltonAlgorithm(verbose: Boolean)
             }
 
             GoOn()
-
-          case None =>
-            Cancel()
-        }
-
-      case None =>
-        Cancel()
-    }
+          })
+      })
 
   private def applyCurrentFringePruningRules(): Unit = {
     currentVertex.foreach(currentVertex => {
