@@ -9,7 +9,7 @@ object NearestNeighbor {
 }
 
 class NearestNeighbor extends TspStrategy {
-  override def onInit(): TspAlgorithm#Outcome =
+  override def onInit(graph: G, startVertex: V): TspAlgorithm#Outcome =
     GoOn()
 
   override def onMainStep(): TspAlgorithm#Outcome =

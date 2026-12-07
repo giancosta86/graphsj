@@ -4,6 +4,25 @@ import info.gianlucacosta.eighthbridge.core.Graph
 import info.gianlucacosta.eighthbridge.fx.VisualGraph
 import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeLink, ClassicRuntimeVertex}
 
+
+object ClassicAlgorithmStepOutcome {
+  //TODO! Use this as much as possible!
+  implicit class OptionExtensions[
+    T
+  ](
+                                      self: Option[T]
+  ) {
+    def mapToOutcome[
+      V <: ClassicRuntimeVertex,
+      L <: ClassicRuntimeLink
+    ](mapper: (T) => ClassicAlgorithmStepOutcome[V, L]): ClassicAlgorithmStepOutcome[V, L] = {
+      self
+        .map(mapper)
+        .getOrElse(Cancel())
+    }
+  }
+}
+
 sealed trait ClassicAlgorithmStepOutcome[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] {
   val graph: Option[Graph[V, L]]
 

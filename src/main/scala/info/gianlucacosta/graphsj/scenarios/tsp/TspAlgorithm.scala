@@ -1,5 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.tsp
 
+import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicWeightedLink, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
@@ -23,9 +24,6 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   private var currentStrategy: Option[TspStrategy] =
     None
 
-
-
-
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new TspRuntimeVertex(this)
 
@@ -33,62 +31,58 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     new TspRuntimeEdge(this)
 
   override protected def onInit(): Outcome = {
-    askForStartVertex() match {
-      case Some(startVertex) =>
-        this.startVertex =
-          startVertex
-
-        InputDialogs.askForItem(
+    InputDialogs.askForItem(
+        header =
+          TspScenario.Name,
+        message =
+          "Please, choose a strategy:",
+        items =
+          TspStrategyFactoryRepository
+            .strategyFactories
+      )
+      .mapToOutcome(strategyFactory => {
+        InputDialogs.askYesNoCancel(
           header =
             TspScenario.Name,
           message =
-            "Please, choose a strategy:",
-          items =
-            TspStrategyFactoryRepository
-              .strategyFactories
-        ) match {
-          case Some(strategyFactory) =>
-            println(s"The user has chosen: ${strategyFactory}")
+            "Would you like to enforce triangularity in the graph?"
+        ).mapToOutcome(shouldEnforceTriangularity => {
+          val actualGraph =
+            if (shouldEnforceTriangularity) {
+              val (updatedGraph, weightChanges) =
+                graph.enforceTriangularity()
 
-            InputDialogs.askYesNoCancel(
-              header =
-                TspScenario.Name,
-              message =
-                "Would you like to enforce triangularity in the graph?"
-            ) match {
-              case Some(shouldEnforceTriangularity) =>
-                if (shouldEnforceTriangularity) {
-                  val (updatedGraph, weightChanges) =
-                    graph.enforceTriangularity()
+              if (weightChanges.nonEmpty) {
+                console.writeln("WEIGHT CHANGES TO ENFORCE TRIANGULARITY:")
+                console.writeln()
+                weightChanges.foreach(weightChange =>
+                  console.writeln(s"* ${weightChange.link.toAnchorString(graph)}: ${weightChange}")
+                )
+              }
 
-                  if (weightChanges.nonEmpty) {
-                    console.writeln("WEIGHT CHANGES TO ENFORCE TRIANGULARITY:")
-                    console.writeln()
-                    weightChanges.foreach(weightChange =>
-                      console.writeln(s"* ${weightChange.link.toAnchorString(graph)}: ${weightChange}")
-                    )
-                  }
+              updatedGraph
+            } else
+              graph
 
-                  GoOn(updatedGraph)
-                } else
-                  GoOn()
-              case None =>
-                Cancel()
-            }
+          askForStartVertex().mapToOutcome(startVertex => {
+            val strategy =
+              strategyFactory.createStrategy()
 
-            GoOn[V, L]()
-          case None =>
-            Cancel()
-        }
+            strategy.onInit(actualGraph, startVertex)
 
-      case None =>
-        Cancel()
-    }
+            GoOn(actualGraph)
+          })
+        })
+      })
   }
 
   override protected def onMainStep(): Outcome = {
     Cancel[V, L]()
   }
+
+  override protected def printSnapshot(): Unit =
+    currentStrategy
+      .foreach(_.printSnapshot())
 
   override def hasInPartialSolution(vertex: V): Boolean =
     currentStrategy

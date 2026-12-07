@@ -1,15 +1,22 @@
 package info.gianlucacosta.graphsj.scenarios.tsp
 
+import info.gianlucacosta.eighthbridge.core.Graph
+
 trait TspStrategy {
-  type V =
+  final type V =
     TspAlgorithm#V
 
-  type L =
+  final type L =
     TspAlgorithm#L
 
-  def onInit(): TspAlgorithm#Outcome
+  final type G =
+    Graph[V, L]
+
+  def onInit(graph: G, startVertex: V): TspAlgorithm#Outcome
 
   def onMainStep(): TspAlgorithm#Outcome
+
+  def printSnapshot(): Unit = {}
 
   def tourVertexes: List[V]
 
