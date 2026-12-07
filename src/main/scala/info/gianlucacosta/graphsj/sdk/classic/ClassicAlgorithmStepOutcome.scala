@@ -32,6 +32,8 @@ sealed trait ClassicAlgorithmStepOutcome[V <: ClassicRuntimeVertex, L <: Classic
 
   def hasNextStep: Boolean =
     canProceed && !conclusionReached
+
+  def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L]
 }
 
 object GoOn {
@@ -50,6 +52,9 @@ case class GoOn[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
 
   override val conclusionReached: Boolean =
     false
+
+  override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =
+    GoOn(graph)
 }
 
 object Conclude {
@@ -68,6 +73,9 @@ case class Conclude[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private 
 
   override val conclusionReached: Boolean =
     true
+
+  override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =
+    Conclude(graph)
 }
 
 object Cancel {
@@ -87,4 +95,7 @@ case class Cancel[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
 
   override val conclusionReached: Boolean =
     false
+
+  override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =
+    Cancel(graph)
 }

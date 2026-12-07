@@ -68,9 +68,15 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
             val strategy =
               strategyFactory.createStrategy()
 
-            strategy.onInit(actualGraph, startVertex)
+            val strategyInitOutcome =
+              strategy
+                .onInit(actualGraph, startVertex)
 
-            GoOn(actualGraph)
+            if (strategyInitOutcome.graph.nonEmpty)
+              strategyInitOutcome
+            else
+              strategyInitOutcome
+                .withGraph(actualGraph)
           })
         })
       })
