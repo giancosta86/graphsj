@@ -273,6 +273,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       case None =>
         console.writeln()
         console.writeln("*** NO SOLUTION CAN BE FOUND ***")
+        console.writeln()
 
         Cancel()
     }
@@ -288,7 +289,7 @@ class HamiltonAlgorithm(verbose: Boolean)
                 vertexFringe - nextVertex
               else
                 Set(currentVertex)
-              )
+            )
       }
 
     fringeVertexesToRestoreStack =
@@ -318,7 +319,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       reversedCircuitVertexes.tail
 
     if (shouldApplyPruningRules) {
-      val fringeVertexesToRestore =
+      val fringeVertexesToRestoreByVertex =
         fringeVertexesToRestoreStack.head
 
       fringeVertexesToRestoreStack =
@@ -326,9 +327,9 @@ class HamiltonAlgorithm(verbose: Boolean)
 
       fringeByVertex =
         fringeByVertex.map {
-          case (vertex, fringeVertexes) =>
+          case (vertex, vertexFringe) =>
             vertex ->
-              (fringeVertexes ++ fringeVertexesToRestore(vertex))
+              (vertexFringe ++ fringeVertexesToRestoreByVertex(vertex))
         }
     }
   }
