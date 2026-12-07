@@ -134,11 +134,11 @@ class HamiltonAlgorithm(verbose: Boolean)
 
   private def applyCurrentFringePruningRules(): Unit = {
     currentVertex.foreach(currentVertex => {
-      var fringe: Set[V] =
+      var currentFringe: Set[V] =
         fringeByVertex(currentVertex)
 
       val fringeVertexesWithOnePredecessor =
-        fringe
+        currentFringe
           .filter(
             predecessorsByVertex(_).size == 1
           )
@@ -151,16 +151,16 @@ class HamiltonAlgorithm(verbose: Boolean)
           val singleVertex =
             fringeVertexesWithOnePredecessor.head
 
-          fringe =
+          currentFringe =
             Set(singleVertex)
 
         case _ =>
-          fringe =
+          currentFringe =
             Set()
       }
 
-      fringe =
-        fringe
+      currentFringe =
+        currentFringe
           .filter(fringeVertex => {
             val isSingleSuccessorOfNonCurrentVertex =
               (predecessorsByVertex(fringeVertex) - currentVertex)
@@ -173,7 +173,7 @@ class HamiltonAlgorithm(verbose: Boolean)
           })
 
       fringeByVertex +=
-        currentVertex -> fringe
+        currentVertex -> currentFringe
     })
   }
 
@@ -205,12 +205,12 @@ class HamiltonAlgorithm(verbose: Boolean)
   override protected def onMainStep(): Outcome = {
     currentVertex match {
       case Some(currentVertex) =>
-        val sortedFringe =
+        val currentFringe =
           fringeByVertex(currentVertex)
             .toList
             .sortBy(_.name)
 
-        sortedFringe match {
+        currentFringe match {
           case nextVertex :: _ =>
             fringeByVertex +=
               currentVertex ->
