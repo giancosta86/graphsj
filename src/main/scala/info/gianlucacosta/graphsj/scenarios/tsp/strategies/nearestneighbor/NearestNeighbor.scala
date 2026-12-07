@@ -1,15 +1,23 @@
-package info.gianlucacosta.graphsj.scenarios.tsp.strategies
+package info.gianlucacosta.graphsj.scenarios.tsp.strategies.nearestneighbor
 
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, GoOn}
 
-class NearestNeighbor extends TspStrategy {
-  override val name: String =
+object NearestNeighbor {
+  val StrategyName: String =
     "Nearest neighbor (NN)"
+}
 
+class NearestNeighbor extends TspStrategy {
   override def onInit(): TspAlgorithm#Outcome =
     GoOn()
 
   override def onMainStep(): TspAlgorithm#Outcome =
     Cancel()
+
+  override def tourVertexes: List[V] =
+    Nil
+
+  override def tourLinks: List[L] =
+    Nil
 }
