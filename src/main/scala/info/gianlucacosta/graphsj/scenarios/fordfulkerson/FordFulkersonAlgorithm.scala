@@ -2,6 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.fordfulkerson
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.eighthbridge.core.undirected.UndirectedAnchors
+import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Conclude, GoOn}
@@ -89,8 +90,8 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     new ClassicRuntimeArc(this) with ClassicWeightedLink
 
   override protected def onInit(): Outcome = {
-    askForStartAndStopVertex() match {
-      case Some((startVertex, stopVertex)) =>
+    askForStartAndStopVertex().mapToOutcome {
+      case (startVertex, stopVertex) =>
         this.startVertex =
           startVertex
 
@@ -98,9 +99,6 @@ class FordFulkersonAlgorithm(verbose: Boolean)
           stopVertex
 
         GoOn()
-
-      case None =>
-        Cancel()
     }
   }
 
