@@ -104,20 +104,21 @@ class HamiltonAlgorithm(verbose: Boolean)
           List(startVertex)
 
         fringeByVertex =
-          successorsByVertex.mapValues(_ - startVertex)
+          successorsByVertex
+            .mapValues(_ - startVertex)
 
         InputDialogs.askYesNoCancel(
-          message =
-            "Enable pruning rules?",
           header =
-            HamiltonScenario.Name
+            HamiltonScenario.Name,
+          message =
+            "Enable pruning rules?"
         ) match {
           case Some(shouldApplyPruningRules) =>
             this.shouldApplyPruningRules =
               shouldApplyPruningRules
 
             if (shouldApplyPruningRules) {
-              applyGlobalPruningRules()
+              applyCurrentFringePruningRules()
             }
 
             GoOn()
@@ -130,13 +131,13 @@ class HamiltonAlgorithm(verbose: Boolean)
         Cancel()
     }
 
-  private def applyGlobalPruningRules(): Unit = {
+  private def applyCurrentFringePruningRules(): Unit = {
     currentVertex.foreach(currentVertex => {
-      var fringeForCurrentVertex: Set[V] =
+      var fringe: Set[V] =
         fringeByVertex(currentVertex)
 
       val fringeVertexesWithOnePredecessor =
-        fringeForCurrentVertex
+        fringe
           .filter(
             predecessorsByVertex(_).size == 1
           )
@@ -149,16 +150,16 @@ class HamiltonAlgorithm(verbose: Boolean)
           val singleVertex =
             fringeVertexesWithOnePredecessor.head
 
-          fringeForCurrentVertex =
+          fringe =
             Set(singleVertex)
 
         case _ =>
-          fringeForCurrentVertex =
+          fringe =
             Set()
       }
 
-      fringeForCurrentVertex =
-        fringeForCurrentVertex
+      fringe =
+        fringe
           .filter(fringeVertex => {
             val isSingleSuccessorOfNonCurrentVertex =
               (predecessorsByVertex(fringeVertex) - currentVertex)
@@ -171,16 +172,16 @@ class HamiltonAlgorithm(verbose: Boolean)
           })
 
       fringeByVertex +=
-        currentVertex -> fringeForCurrentVertex
+        currentVertex -> fringe
     })
   }
 
   override protected def printSnapshot(): Unit = {
     console.writeln(
-      "Current vertex",
-      currentVertex
+      "Circuit vertexes",
+      reversedCircuitVertexes
+        .reverse
         .map(_.name)
-        .getOrElse("ø")
     )
 
     console.writeln()
@@ -202,12 +203,12 @@ class HamiltonAlgorithm(verbose: Boolean)
   override protected def onMainStep(): Outcome = {
     currentVertex match {
       case Some(currentVertex) =>
-        val fringe =
+        val sortedFringe =
           fringeByVertex(currentVertex)
             .toList
             .sortBy(_.name)
 
-        fringe match {
+        sortedFringe match {
           case nextVertex :: _ =>
             fringeByVertex +=
               currentVertex ->
@@ -229,7 +230,7 @@ class HamiltonAlgorithm(verbose: Boolean)
                 (successorsByVertex(nextVertex) -- reversedCircuitVertexes)
 
             if (shouldApplyPruningRules) {
-              applyGlobalPruningRules()
+              applyCurrentFringePruningRules()
 
               applyForwardStepPruningRules(
                 currentVertex =
@@ -289,7 +290,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       }
 
     fringeVertexesToRestoreStack =
-      fringeVertexesToRemove::fringeVertexesToRestoreStack
+      fringeVertexesToRemove :: fringeVertexesToRestoreStack
 
     fringeByVertex =
       fringeByVertex.map {
@@ -303,6 +304,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     console.writeln()
 
     console.writeln("Backtracking...")
+    console.writeln()
 
     reversedCircuitLinks =
       if (reversedCircuitLinks.nonEmpty)
@@ -313,30 +315,19 @@ class HamiltonAlgorithm(verbose: Boolean)
     reversedCircuitVertexes =
       reversedCircuitVertexes.tail
 
-    val fringeVertexesToRestore =
-      fringeVertexesToRestoreStack.head
+    if (shouldApplyPruningRules) {
+      val fringeVertexesToRestore =
+        fringeVertexesToRestoreStack.head
 
-    fringeVertexesToRestoreStack =
-      fringeVertexesToRestoreStack.tail
+      fringeVertexesToRestoreStack =
+        fringeVertexesToRestoreStack.tail
 
-    fringeByVertex =
-      fringeByVertex.map {
-        case (vertex, fringeVertexes) =>
-          vertex ->
-            (fringeVertexes ++ fringeVertexesToRestore(vertex))
-      }
-
-
-  }
-
-  override protected def printAfterMainStep(): Unit = {
-    if (!conclusionReached) {
-      console.writeln(
-        "Vertexes in the partial circuit",
-        reversedCircuitVertexes
-          .reverse
-          .map(_.name)
-      )
+      fringeByVertex =
+        fringeByVertex.map {
+          case (vertex, fringeVertexes) =>
+            vertex ->
+              (fringeVertexes ++ fringeVertexesToRestore(vertex))
+        }
     }
   }
 
