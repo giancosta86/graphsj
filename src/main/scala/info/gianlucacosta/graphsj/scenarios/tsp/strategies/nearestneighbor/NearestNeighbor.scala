@@ -16,8 +16,8 @@ class NearestNeighbor extends TspStrategy {
   private var reversedTourVertexes: List[V] =
     Nil
 
-  private var reversedTourEdges: List[L] =
-    Nil
+  private var _tourEdges: Set[L] =
+    Set()
 
   def fringeByVertex(vertex: V): List[V] =
     (neighborsByVertex(vertex) -- reversedTourVertexes)
@@ -56,8 +56,8 @@ class NearestNeighbor extends TspStrategy {
           reversedTourVertexes =
             startVertex :: reversedTourVertexes
 
-          reversedTourEdges =
-            closingEdge :: reversedTourEdges
+          _tourEdges +=
+            closingEdge
 
           Conclude()
 
@@ -82,8 +82,8 @@ class NearestNeighbor extends TspStrategy {
           reversedTourVertexes =
             nearestNeighbor :: reversedTourVertexes
 
-          reversedTourEdges =
-            shortestEdge :: reversedTourEdges
+          _tourEdges +=
+            shortestEdge
 
           currentVertex =
             nearestNeighbor
@@ -102,7 +102,6 @@ class NearestNeighbor extends TspStrategy {
     reversedTourVertexes
       .reverse
 
-  override def tourEdges: List[L] =
-    reversedTourEdges
-      .reverse
+  override def tourEdges: Set[L] =
+    _tourEdges
 }
