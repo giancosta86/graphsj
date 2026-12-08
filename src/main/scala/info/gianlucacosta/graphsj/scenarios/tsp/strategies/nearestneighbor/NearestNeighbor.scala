@@ -6,7 +6,7 @@ import info.gianlucacosta.graphsj.sdk.classic.{Fail, GoOn, Succeed}
 
 object NearestNeighbor {
   val StrategyName: String =
-    "Nearest neighbor (NN)"
+    "Nearest neighbor greedy algorithm (NN)"
 }
 
 class NearestNeighbor extends TspStrategy {
