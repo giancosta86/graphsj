@@ -1,11 +1,10 @@
 package info.gianlucacosta.graphsj.scenarios.prim
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
+import info.gianlucacosta.graphsj.sdk.classic._
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeEdge
-import info.gianlucacosta.graphsj.sdk.classic._
 
 import scala.language.implicitConversions
 

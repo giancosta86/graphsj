@@ -1,6 +1,5 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
-import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignLink, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeLink, ClassicRuntimeVertex}
 

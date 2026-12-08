@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.hamilton
 
 import info.gianlucacosta.eighthbridge.fx.controllers.editing.EditVertexName
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignController, ClassicDesignLink, ClassicDesignVertex, ClassicVertexNamingController}
+import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignLink, ClassicDesignVertex, ClassicVertexNamingController}
 
 class HamiltonDesignController
   extends ClassicVertexNamingController

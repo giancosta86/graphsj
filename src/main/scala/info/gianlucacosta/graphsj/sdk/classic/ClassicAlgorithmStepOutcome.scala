@@ -1,7 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
 import info.gianlucacosta.eighthbridge.core.Graph
-import info.gianlucacosta.eighthbridge.fx.VisualGraph
 import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeLink, ClassicRuntimeVertex}
 
 

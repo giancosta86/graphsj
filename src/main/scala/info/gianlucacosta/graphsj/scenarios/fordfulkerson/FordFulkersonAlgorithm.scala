@@ -1,11 +1,10 @@
 package info.gianlucacosta.graphsj.scenarios.fordfulkerson
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.eighthbridge.core.undirected.UndirectedAnchors
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Succeed, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicWeightedLink, GoOn, Succeed}
 
 class FordFulkersonAlgorithm(verbose: Boolean)
   extends ClassicAlgorithm(verbose) {

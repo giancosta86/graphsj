@@ -3,7 +3,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.multifragment
 import info.gianlucacosta.eighthbridge.core.undirected.UnionFind
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Succeed, Fail, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Fail, GoOn, Succeed}
 
 object MultiFragment {
   val StrategyName =

@@ -1,8 +1,8 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, Succeed, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, GoOn, Succeed}
 import info.gianlucacosta.helios.mathutils.Numbers
 
 class CpmAlgorithm(verbose: Boolean)

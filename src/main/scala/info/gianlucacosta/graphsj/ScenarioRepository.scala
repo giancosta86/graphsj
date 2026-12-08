@@ -1,10 +1,5 @@
 package info.gianlucacosta.graphsj
 
-import info.gianlucacosta.graphsj.scenarios.cpm.CpmScenarioFactory
-import info.gianlucacosta.graphsj.scenarios.fordfulkerson.FordFulkersonScenarioFactory
-import info.gianlucacosta.graphsj.scenarios.hamilton.HamiltonScenarioFactory
-import info.gianlucacosta.graphsj.scenarios.prim.PrimScenarioFactory
-import info.gianlucacosta.graphsj.scenarios.spp.SppScenarioFactory
 import info.gianlucacosta.graphsj.scenarios.tsp.TspScenarioFactory
 import info.gianlucacosta.graphsj.sdk.ScenarioFactory
 
