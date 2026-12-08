@@ -21,7 +21,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   private var startVertex: V =
     _
 
-  private var currentStrategy: Option[TspStrategy] =
+  private var strategy: Option[TspStrategy] =
     None
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
@@ -68,9 +68,20 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
             val strategy =
               strategyFactory.createStrategy()
 
-            val strategyInitOutcome =
+            val strategyInitOutcome = {
+              this.strategy =
+                Some(strategy)
+
               strategy
-                .onInit(actualGraph, startVertex)
+                .onInit(
+                  graph=
+                    actualGraph,
+                  console =
+                    console,
+                  startVertex=
+                    startVertex
+                  )
+            }
 
             if (strategyInitOutcome.graph.nonEmpty)
               strategyInitOutcome
@@ -82,32 +93,40 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       })
   }
 
-  override protected def onMainStep(): Outcome = {
-    Cancel[V, L]()
+  override protected def onMainStep(): Outcome =
+    strategy.mapToOutcome(strategy =>
+      strategy.onMainStep(
+        stepIndex =
+          stepIndex,
+        graph =
+          graph,
+        console =
+          console
+      )
+    )
+
+  override protected def printSnapshot(): Unit = {
+
   }
 
-  override protected def printSnapshot(): Unit =
-    currentStrategy
-      .foreach(_.printSnapshot())
-
   override def hasInPartialSolution(vertex: V): Boolean =
-    currentStrategy
+    strategy
       .exists(_.hasInPartialSolution(vertex))
 
   override def hasInPartialSolution(link: L): Boolean =
-    currentStrategy
+    strategy
       .exists(_.hasInPartialSolution(link))
 
   override def hasInConclusion(vertex: V): Boolean =
-    currentStrategy
+    strategy
       .exists(_.hasInConclusion(vertex))
 
   override def hasInConclusion(link: L): Boolean =
-    currentStrategy
+    strategy
       .exists(_.hasInConclusion(link))
 
   def getLabel(vertex: V): String =
-    currentStrategy
+    strategy
       .map(_.getLabel(vertex))
       .getOrElse(vertex.name)
 }
