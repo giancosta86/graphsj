@@ -132,6 +132,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
         "Overall tour length",
         strategy
           .tourEdges
+          .toList
           .map(_.weight)
           .sum
       )

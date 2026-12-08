@@ -85,6 +85,15 @@ class MultiFragment extends TspStrategy {
 
           if (nextUnionFind.hasCycles) {
             if (nextUnionFind.edges.size == graph.vertexes.size) {
+              unionFind =
+                nextUnionFind
+
+              fragmentByVertex +=
+                vi -> (iFragment + vj)
+
+              fragmentByVertex +=
+                vj -> (jFragment + vi)
+
               return Conclude()
             }
           } else {
@@ -111,10 +120,60 @@ class MultiFragment extends TspStrategy {
 
 
   override def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+    computeTourVertexes()
+  }
+
+  private def computeTourVertexes(): Unit = {
     val startVertex =
-      _tourVertexes.head
+      _tourVertexes
+        .head
 
+    var reversedTourVertexes =
+      List(startVertex)
 
+    var fringeByVertex: Map[V, Set[V]] =
+      fragmentByVertex
+
+    val secondVertex =
+      fringeByVertex(startVertex)
+        .toList
+        .minBy(_.name)
+
+    fringeByVertex +=
+      startVertex -> Set()
+
+    fringeByVertex +=
+      secondVertex ->
+        (fringeByVertex(secondVertex) - startVertex)
+
+    var currentVertex =
+      secondVertex
+
+    while (currentVertex != startVertex) {
+      reversedTourVertexes =
+        currentVertex :: reversedTourVertexes
+
+      fringeByVertex =
+        fringeByVertex
+          .map { //TODO! Check the uses of .mapValues() all over the codebase!
+            case (vertex, fringe) =>
+              vertex -> (fringe - currentVertex)
+          }
+
+      val nextVertex =
+        fringeByVertex(currentVertex)
+          .head
+
+      currentVertex =
+        nextVertex
+    }
+
+    reversedTourVertexes =
+      startVertex :: reversedTourVertexes
+
+    _tourVertexes =
+      reversedTourVertexes
+        .reverse
   }
 
   override def tourVertexes: List[V] =
