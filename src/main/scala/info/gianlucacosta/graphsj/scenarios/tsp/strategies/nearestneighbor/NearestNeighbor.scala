@@ -19,6 +19,6 @@ class NearestNeighbor extends TspStrategy {
   override def tourVertexes: List[V] =
     Nil
 
-  override def tourLinks: List[L] =
+  override def tourEdges: List[L] =
     Nil
 }

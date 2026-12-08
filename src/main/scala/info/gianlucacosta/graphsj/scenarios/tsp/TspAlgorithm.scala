@@ -106,7 +106,19 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     )
 
   override protected def printSnapshot(): Unit = {
+    strategy.foreach(strategy => {
+      console.writeln(
+        "Tour vertexes",
+        strategy.tourVertexes
+      )
 
+      console.writeln()
+
+      console.writeln(
+        "Tour edges",
+        strategy.tourEdges
+      )
+    })
   }
 
   override def hasInPartialSolution(vertex: V): Boolean =

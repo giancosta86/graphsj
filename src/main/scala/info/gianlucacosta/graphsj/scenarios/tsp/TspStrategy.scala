@@ -19,14 +19,14 @@ trait TspStrategy {
 
   def tourVertexes: List[V]
 
-  def tourLinks: List[L]
+  def tourEdges: List[L]
 
   def hasInPartialSolution(vertex: V): Boolean =
     tourVertexes
       .contains(vertex)
 
   def hasInPartialSolution(link: L): Boolean =
-    tourLinks
+    tourEdges
       .contains(link)
 
   def hasInConclusion(vertex: V): Boolean =
