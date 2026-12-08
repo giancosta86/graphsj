@@ -7,7 +7,7 @@ import info.gianlucacosta.graphsj.sdk.classic.{Fail, GoOn, Succeed}
 
 object MultiFragment {
   val StrategyName =
-    "Multi-fragment (MF)"
+    "Multi-fragment greedy algorithm (MF)"
 }
 
 class MultiFragment extends TspStrategy {
@@ -178,4 +178,17 @@ class MultiFragment extends TspStrategy {
 
   override def tourEdges: Set[L] =
     unionFind.edges
+
+  override def getLabel(vertex: V): String =
+    fragmentByVertex
+      .get(vertex)
+      .map(fragment =>
+        if (fragment.nonEmpty)
+          s"${vertex.name}\n${fragment.sortedNames.mkString("[", ", ", "]")}" //TODO! Use an extension method for this!
+        else
+          vertex.name
+      )
+      .getOrElse(
+        vertex.name
+      )
 }
