@@ -18,9 +18,6 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type L =
     TspRuntimeEdge
 
-  private var startVertex: V =
-    _
-
   private var strategy: Option[TspStrategy] =
     None
 
@@ -122,6 +119,10 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
           .sum
       )
     })
+  }
+
+  override protected def printConclusion(): Unit = {
+    printSnapshot()
   }
 
   override def hasInPartialSolution(vertex: V): Boolean =
