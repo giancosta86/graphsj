@@ -3,7 +3,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.multifragment
 import info.gianlucacosta.eighthbridge.core.undirected.UnionFind
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Conclude, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Conclude, Fail, GoOn}
 
 object MultiFragment {
   val StrategyName =
@@ -112,10 +112,7 @@ class MultiFragment extends TspStrategy {
       }
     }
 
-    console.writeln()
-    //TODO! Introduce a "fail" outcome, too! And print "** NOT SOLUTION COULD BE FOUND **" automatically for it!
-    console.writeln("*** NO SOLUTION COULD BE FOUND ***")
-    Cancel()
+    Fail()
   }
 
 

@@ -2,7 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.hamilton
 
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Conclude, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Conclude, Fail, GoOn}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
 import scala.collection.mutable
@@ -269,11 +269,7 @@ class HamiltonAlgorithm(verbose: Boolean)
         }
 
       case None =>
-        console.writeln()
-        console.writeln("*** NO SOLUTION CAN BE FOUND ***")
-        console.writeln()
-
-        Cancel()
+        Fail()
     }
   }
 

@@ -107,6 +107,9 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         case Conclude(_) =>
           handleConclusion()
 
+        case Fail(_) =>
+          handleFailure()
+
         case Cancel(_) =>
           handleCancellation()
 
@@ -267,6 +270,16 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   }
 
   protected def onConclusion(): Unit = {}
+
+  private def handleFailure(): Unit = {
+    onFailure()
+  }
+
+  protected def onFailure(): Unit = {
+    console.writeln()
+    console.writeln("*** NO SOLUTION CAN BE FOUND ***")
+    console.writeln()
+  }
 
   protected def printConclusion(): Unit = {}
 

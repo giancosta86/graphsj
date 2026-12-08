@@ -57,6 +57,27 @@ case class GoOn[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
     GoOn(graph)
 }
 
+object Fail {
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](): Fail[V, L] =
+    Fail(None)
+
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](graph: Graph[V, L]): Fail[V, L] =
+    Fail(Some(graph))
+}
+
+case class Fail[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
+                                                                              graph: Option[Graph[V, L]]
+                                                                            ) extends ClassicAlgorithmStepOutcome[V, L] {
+  override val canProceed: Boolean =
+    false
+
+  override val conclusionReached: Boolean =
+    false
+
+  override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =
+    Fail(graph)
+}
+
 object Conclude {
   def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](): Conclude[V, L] =
     Conclude(None)

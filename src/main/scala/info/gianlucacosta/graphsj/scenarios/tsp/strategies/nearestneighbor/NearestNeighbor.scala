@@ -2,7 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.nearestneighbor
 
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Conclude, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Conclude, Fail, GoOn}
 
 object NearestNeighbor {
   val StrategyName: String =
@@ -62,10 +62,7 @@ class NearestNeighbor extends TspStrategy {
           Conclude()
 
         case None =>
-          console.writeln("** NO TOUR COULD BE FOUND **")
-          console.writeln()
-
-          Cancel()
+          Fail()
       }
     } else {
 
@@ -93,7 +90,7 @@ class NearestNeighbor extends TspStrategy {
         case None =>
           console.writeln("*** NO MORE EDGES CAN BE PROCESSED ***")
 
-          Cancel()
+          Fail()
       }
     }
   }
