@@ -5,7 +5,7 @@ import info.gianlucacosta.eighthbridge.core.undirected.UndirectedAnchors
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Conclude, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicAlgorithmStepOutcome, ClassicWeightedLink, Succeed, GoOn}
 
 class FordFulkersonAlgorithm(verbose: Boolean)
   extends ClassicAlgorithm(verbose) {
@@ -200,7 +200,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     if (isTagged(stopVertex))
       GoOn()
     else
-      Conclude()
+      Succeed()
   }
 
   private def findAugmentingPaths(): Outcome = {
@@ -302,7 +302,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     super.printAfterMainStep()
   }
 
-  override protected def onConclusion(): Unit = {
+  override protected def onSuccess(): Unit = {
     _cutArcs =
       graph
         .links
@@ -314,7 +314,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
         })
   }
 
-  override protected def printConclusion(): Unit = {
+  override protected def printSolution(): Unit = {
     console.writeln(
       "Cut arcs",
       cutArcs.toAnchorStrings(graph)
@@ -331,9 +331,9 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   override def hasInPartialSolution(link: L): Boolean =
     augmentingPathArcs.contains(link)
 
-  override def hasInConclusion(vertex: V): Boolean =
+  override def hasInSolution(vertex: V): Boolean =
     isTagged(vertex)
 
-  override def hasInConclusion(link: ClassicRuntimeArc with ClassicWeightedLink): Boolean =
+  override def hasInSolution(link: ClassicRuntimeArc with ClassicWeightedLink): Boolean =
     cutArcs.contains(link)
 }

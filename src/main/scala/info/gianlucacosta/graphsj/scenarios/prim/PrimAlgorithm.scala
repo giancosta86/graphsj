@@ -162,7 +162,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     })
 
     if (fringe.isEmpty) {
-      Conclude()
+      Succeed()
     } else {
       GoOn()
     }
@@ -174,7 +174,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     super.printAfterMainStep()
   }
 
-  override protected def printConclusion(): Unit = {
+  override protected def printSolution(): Unit = {
     console.writeln(
       "Branches of the spanning tree",
       treeEdges.toAnchorStrings(graph)
@@ -195,5 +195,5 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override def hasInPartialSolution(link: L): Boolean =
     treeEdges.contains(link)
 
-  override def hasInConclusion(link: L): Boolean = super.hasInConclusion(link)
+  override def hasInSolution(link: L): Boolean = super.hasInSolution(link)
 }

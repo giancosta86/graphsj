@@ -116,7 +116,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     })
 
     if (fringe.isEmpty)
-      Conclude()
+      Succeed()
     else
       GoOn()
   }
@@ -144,7 +144,7 @@ class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     console.writeln("Path length", pathArcs.totalWeight)
   }
 
-  override protected def printConclusion(): Unit = {
+  override protected def printSolution(): Unit = {
     printPathData()
   }
 

@@ -2,7 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.hamilton
 
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Conclude, Fail, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, Succeed, Fail, GoOn}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
 import scala.collection.mutable
@@ -259,7 +259,7 @@ class HamiltonAlgorithm(verbose: Boolean)
                 reversedCircuitArcs =
                   closingArc :: reversedCircuitArcs
 
-                Conclude()
+                Succeed()
 
               case None =>
                 backtrack()
@@ -324,7 +324,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     }
   }
 
-  override protected def printConclusion(): Unit = {
+  override protected def printSolution(): Unit = {
     console.writeln(
       "Vertexes in the Hamiltonian circuit",
       reversedCircuitVertexes
@@ -339,9 +339,9 @@ class HamiltonAlgorithm(verbose: Boolean)
   override def hasInPartialSolution(link: HamiltonRuntimeArc): Boolean =
     reversedCircuitArcs.contains(link)
 
-  override def hasInConclusion(vertex: HamiltonRuntimeVertex): Boolean =
+  override def hasInSolution(vertex: HamiltonRuntimeVertex): Boolean =
     true
 
-  override def hasInConclusion(link: HamiltonRuntimeArc): Boolean =
+  override def hasInSolution(link: HamiltonRuntimeArc): Boolean =
     reversedCircuitArcs.contains(link)
 }

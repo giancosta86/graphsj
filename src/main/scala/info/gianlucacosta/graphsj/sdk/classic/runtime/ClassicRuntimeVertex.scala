@@ -14,12 +14,12 @@ abstract class ClassicRuntimeVertex(algorithm: ClassicAlgorithm)
     with HasStyleClasses {
 
   override def styleClasses: Set[String] = {
-    if (!algorithm.conclusionReached &&
+    if (!algorithm.succeeded &&
       algorithm.hasInPartialSolution(this.asInstanceOf[algorithm.V])) {
       Set("partialSolution")
-    } else if (algorithm.conclusionReached &&
-      algorithm.hasInConclusion(this.asInstanceOf[algorithm.V])) {
-      Set("conclusion")
+    } else if (algorithm.succeeded &&
+      algorithm.hasInSolution(this.asInstanceOf[algorithm.V])) {
+      Set("solution")
     } else
       Set()
   }

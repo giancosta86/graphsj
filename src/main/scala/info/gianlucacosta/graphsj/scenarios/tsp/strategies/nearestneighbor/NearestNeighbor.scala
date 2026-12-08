@@ -2,7 +2,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.nearestneighbor
 
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Conclude, Fail, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Succeed, Fail, GoOn}
 
 object NearestNeighbor {
   val StrategyName: String =
@@ -59,7 +59,7 @@ class NearestNeighbor extends TspStrategy {
           _tourEdges +=
             closingEdge
 
-          Conclude()
+          Succeed()
 
         case None =>
           Fail()

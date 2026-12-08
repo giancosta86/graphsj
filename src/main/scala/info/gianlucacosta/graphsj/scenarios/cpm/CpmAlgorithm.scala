@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, Conclude, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, Succeed, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
 import info.gianlucacosta.helios.mathutils.Numbers
 
@@ -111,7 +111,7 @@ class CpmAlgorithm(verbose: Boolean)
 
       case 2 =>
         computeMaxTimes()
-        Conclude()
+        Succeed()
     }
 
   private def computeMinTimes(): Unit = {
@@ -162,7 +162,7 @@ class CpmAlgorithm(verbose: Boolean)
         })
   }
 
-  override protected def onConclusion(): Unit = {
+  override protected def onSuccess(): Unit = {
     activityLinks
       .foreach(activityLink => {
         val (source, target) =
@@ -181,7 +181,7 @@ class CpmAlgorithm(verbose: Boolean)
       })
   }
 
-  override protected def printConclusion(): Unit = {
+  override protected def printSolution(): Unit = {
     console.writeHeader("Activity Table")
     console.writeln()
 
@@ -236,7 +236,7 @@ class CpmAlgorithm(verbose: Boolean)
     console.writeln("Critical activities", criticalActivityNames)
   }
 
-  override def hasInConclusion(link: L): Boolean =
+  override def hasInSolution(link: L): Boolean =
     getActivityStats(link)
       .exists(_.isCritical)
 }

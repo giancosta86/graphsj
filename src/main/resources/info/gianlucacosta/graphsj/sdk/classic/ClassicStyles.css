@@ -40,42 +40,42 @@
 
 
 /*
- * CONCLUSION
+ * SOLUTION
  */
 
-.vertex.conclusion .label {
+.vertex.solution .label {
     -fx-background-color: #abffb9;
 }
 
-.vertex.conclusion .ellipse {
+.vertex.solution .ellipse {
     -fx-fill: #abffb9;
 }
 
-.link.conclusion .line {
+.link.solution .line {
     -fx-stroke: #abffb9;
 }
 
-.link.conclusion .handle {
+.link.solution .handle {
     -fx-fill: #abffb9;
 }
 
 
 /*
- * CONCLUSION - SELECTED
+ * SOLUTION - SELECTED
  */
 
-.vertex.conclusion:selected .label {
+.vertex.solution:selected .label {
     -fx-background-color: #4af63d;
 }
 
-.vertex.conclusion:selected .ellipse {
+.vertex.solution:selected .ellipse {
     -fx-fill: #4af63d;
 }
 
-.link.conclusion:selected .line {
+.link.solution:selected .line {
     -fx-stroke: #4af63d;
 }
 
-.link.conclusion:selected .handle {
+.link.solution:selected .handle {
     -fx-fill: #4af63d;
 }

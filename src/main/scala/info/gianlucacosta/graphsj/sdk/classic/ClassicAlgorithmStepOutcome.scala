@@ -28,10 +28,10 @@ sealed trait ClassicAlgorithmStepOutcome[V <: ClassicRuntimeVertex, L <: Classic
 
   val canProceed: Boolean
 
-  val conclusionReached: Boolean
+  val solutionReached: Boolean
 
   def hasNextStep: Boolean =
-    canProceed && !conclusionReached
+    canProceed && !solutionReached
 
   def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L]
 }
@@ -50,7 +50,7 @@ case class GoOn[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
   override val canProceed: Boolean =
     true
 
-  override val conclusionReached: Boolean =
+  override val solutionReached: Boolean =
     false
 
   override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =
@@ -71,32 +71,32 @@ case class Fail[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
   override val canProceed: Boolean =
     false
 
-  override val conclusionReached: Boolean =
+  override val solutionReached: Boolean =
     false
 
   override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =
     Fail(graph)
 }
 
-object Conclude {
-  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](): Conclude[V, L] =
-    Conclude(None)
+object Succeed {
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](): Succeed[V, L] =
+    Succeed(None)
 
-  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](graph: Graph[V, L]): Conclude[V, L] =
-    Conclude(Some(graph))
+  def apply[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink](graph: Graph[V, L]): Succeed[V, L] =
+    Succeed(Some(graph))
 }
 
-case class Conclude[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
+case class Succeed[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private(
   graph: Option[Graph[V, L]]
 ) extends ClassicAlgorithmStepOutcome[V, L] {
   override val canProceed: Boolean =
     true
 
-  override val conclusionReached: Boolean =
+  override val solutionReached: Boolean =
     true
 
   override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =
-    Conclude(graph)
+    Succeed(graph)
 }
 
 object Cancel {
@@ -114,7 +114,7 @@ case class Cancel[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
   override val canProceed: Boolean =
     false
 
-  override val conclusionReached: Boolean =
+  override val solutionReached: Boolean =
     false
 
   override def withGraph(graph: Graph[V, L]): ClassicAlgorithmStepOutcome[V, L] =

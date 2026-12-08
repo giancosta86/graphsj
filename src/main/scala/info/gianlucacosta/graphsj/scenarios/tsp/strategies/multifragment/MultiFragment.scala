@@ -3,7 +3,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.multifragment
 import info.gianlucacosta.eighthbridge.core.undirected.UnionFind
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Conclude, Fail, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Succeed, Fail, GoOn}
 
 object MultiFragment {
   val StrategyName =
@@ -94,7 +94,7 @@ class MultiFragment extends TspStrategy {
               fragmentByVertex +=
                 vj -> (jFragment + vi)
 
-              return Conclude()
+              return Succeed()
             }
           } else {
             unionFind =
@@ -116,7 +116,7 @@ class MultiFragment extends TspStrategy {
   }
 
 
-  override def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
+  override def onSuccess(stepIndex: Int, graph: G, console: OutputConsole): Unit = {
     computeTourVertexes()
   }
 

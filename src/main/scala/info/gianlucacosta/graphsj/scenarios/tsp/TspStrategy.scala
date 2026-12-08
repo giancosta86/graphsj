@@ -17,7 +17,7 @@ trait TspStrategy {
 
   def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome
 
-  def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
+  def onSuccess(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 
   def tourVertexes: List[V]
 
@@ -31,10 +31,10 @@ trait TspStrategy {
     tourEdges
       .contains(link)
 
-  def hasInConclusion(vertex: V): Boolean =
+  def hasInSolution(vertex: V): Boolean =
     hasInPartialSolution(vertex)
 
-  def hasInConclusion(link: L): Boolean =
+  def hasInSolution(link: L): Boolean =
     hasInPartialSolution(link)
 
   def getLabel(vertex: V): String =

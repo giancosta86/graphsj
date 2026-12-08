@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.tsp
 
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicWeightedLink, Conclude, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicWeightedLink, Succeed, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
@@ -102,8 +102,8 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
             console
         )
 
-      if (strategyOutcome.isInstanceOf[Conclude[V, L]]) {
-        strategy.onConclusion(
+      if (strategyOutcome.isInstanceOf[Succeed[V, L]]) {
+        strategy.onSuccess(
           stepIndex =
             stepIndex,
           graph =
@@ -139,7 +139,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     })
   }
 
-  override protected def printConclusion(): Unit = {
+  override protected def printSolution(): Unit = {
     printSnapshot()
   }
 
@@ -151,13 +151,13 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
     strategy
       .exists(_.hasInPartialSolution(link))
 
-  override def hasInConclusion(vertex: V): Boolean =
+  override def hasInSolution(vertex: V): Boolean =
     strategy
-      .exists(_.hasInConclusion(vertex))
+      .exists(_.hasInSolution(vertex))
 
-  override def hasInConclusion(link: L): Boolean =
+  override def hasInSolution(link: L): Boolean =
     strategy
-      .exists(_.hasInConclusion(link))
+      .exists(_.hasInSolution(link))
 
   def getLabel(vertex: V): String =
     strategy

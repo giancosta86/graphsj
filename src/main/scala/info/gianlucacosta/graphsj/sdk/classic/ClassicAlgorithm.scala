@@ -36,11 +36,11 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   def canceled: Boolean =
     _canceled
 
-  private var _conclusionReached: Boolean =
+  private var _succeeded: Boolean =
     false
 
-  def conclusionReached: Boolean =
-    _conclusionReached
+  def succeeded: Boolean =
+    _succeeded
 
   private var _stepIndex: Int =
     -1
@@ -104,8 +104,8 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         }
 
       stepOutcome match {
-        case Conclude(_) =>
-          handleConclusion()
+        case Succeed(_) =>
+          handleSuccess()
 
         case Fail(_) =>
           handleFailure()
@@ -160,8 +160,8 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   }
 
   private def setFlagsFromOutcome(outcome: Outcome): Unit = {
-    _conclusionReached =
-      outcome.isInstanceOf[Conclude[_, _]]
+    _succeeded =
+      outcome.isInstanceOf[Succeed[_, _]]
 
     _canceled =
       outcome.isInstanceOf[Cancel[_, _]]
@@ -258,18 +258,18 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
   protected def onCancellation(): Unit = {}
 
-  private def handleConclusion(): Unit = {
-    onConclusion()
+  private def handleSuccess(): Unit = {
+    onSuccess()
 
-    runWithVirtualConsole(printConclusion) { text =>
+    runWithVirtualConsole(printSolution) { text =>
       _console.writeln()
-      _console.writeHeader("Conclusion")
+      _console.writeHeader("SOLUTION")
       _console.writeln()
       _console.write(text)
     }
   }
 
-  protected def onConclusion(): Unit = {}
+  protected def onSuccess(): Unit = {}
 
   private def handleFailure(): Unit = {
     onFailure()
@@ -281,7 +281,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     console.writeln()
   }
 
-  protected def printConclusion(): Unit = {}
+  protected def printSolution(): Unit = {}
 
   private def handleException(exception: Exception): Unit = {
     _console.writeln()
@@ -313,10 +313,10 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   def hasInPartialSolution(link: L): Boolean =
     false
 
-  def hasInConclusion(vertex: V): Boolean =
+  def hasInSolution(vertex: V): Boolean =
     hasInPartialSolution(vertex)
 
-  def hasInConclusion(link: L): Boolean =
+  def hasInSolution(link: L): Boolean =
     hasInPartialSolution(link)
 
   protected def askForVertex(vertexPool: Set[V], message: String): Option[V] = {
