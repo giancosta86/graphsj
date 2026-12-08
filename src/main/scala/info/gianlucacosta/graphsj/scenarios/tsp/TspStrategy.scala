@@ -17,9 +17,11 @@ trait TspStrategy {
 
   def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome
 
+  def onConclusion(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
+
   def tourVertexes: List[V]
 
-  def tourEdges: List[L]
+  def tourEdges: Set[L]
 
   def hasInPartialSolution(vertex: V): Boolean =
     tourVertexes

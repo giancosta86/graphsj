@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.tsp
 
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
-import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicWeightedLink, GoOn}
+import info.gianlucacosta.graphsj.sdk.classic.{Cancel, ClassicAlgorithm, ClassicWeightedLink, Conclude, GoOn}
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
@@ -90,17 +90,34 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       })
   }
 
-  override protected def onMainStep(): Outcome =
-    strategy.mapToOutcome(strategy =>
-      strategy.onMainStep(
-        stepIndex =
-          stepIndex,
-        graph =
-          graph,
-        console =
-          console
-      )
-    )
+  override protected def onMainStep(): Outcome = {
+    strategy.mapToOutcome(strategy => {
+      val strategyOutcome =
+        strategy.onMainStep(
+          stepIndex =
+            stepIndex,
+          graph =
+            graph,
+          console =
+            console
+        )
+
+      if (strategyOutcome.isInstanceOf[Conclude[V, L]]) {
+        strategy.onConclusion(
+          stepIndex =
+            stepIndex,
+          graph =
+            graph,
+          console =
+            console
+        )
+
+        //TODO! Here, if the strategy is not an instance of Two-opt, ask whether Two-opt should be run!
+      }
+
+      strategyOutcome
+    })
+  }
 
   override protected def printSnapshot(): Unit = {
     strategy.foreach(strategy => {
