@@ -184,7 +184,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
       console.writeln()
 
       console.writeln(
-        "Overall tour length",
+        s"Overall ${if (succeeded) "tour" else "path"} length",
         strategy
           .tourEdges
           .totalWeight
