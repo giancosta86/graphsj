@@ -68,15 +68,15 @@ class TwoOpt(
           })
           .toSet
 
-    } else {
-      require(
-        _tourVertexes.size == graph.vertexes.size + 1
-      )
-
-      require(
-        _tourEdges.size == graph.vertexes.size
-      )
     }
+
+    require(
+      _tourVertexes.size == graph.vertexes.size + 1
+    )
+
+    require(
+      _tourEdges.size == graph.vertexes.size
+    )
 
     GoOn()
   }
@@ -94,7 +94,7 @@ class TwoOpt(
 
         println(s"@@@@@@@@@@@@@@@ j = ${j}")
 
-        Range(i + 2, _tourVertexes.size - 1)
+        Range(j + 1, _tourVertexes.size - 1)
           .foreach(k => {
             println(s"@@@@@@@@@@@@@@@ k = ${k}")
 
@@ -120,7 +120,13 @@ class TwoOpt(
               graph.getMinLinkBetween(vk, vl).foreach(kl =>
                 graph.getMinLinkBetween(vi, vl).foreach(il =>
                   graph.getMinLinkBetween(vj, vk).foreach(jk => {
-                    if (ij.weight + kl.weight > il.weight - jk.weight) {
+                    if (ij.weight + kl.weight > il.weight + jk.weight) {
+                      val initialTourLength = {
+                        _tourEdges //TODO! factorize this as .getTotalWeight!
+                          .toList
+                          .map(_.weight)
+                          .sum
+                      }
                       val tourSegmentsToReverse =
                         _tourVertexes.slice(
                           j,
@@ -133,11 +139,38 @@ class TwoOpt(
                           _tourVertexes.drop(l)
 
                       _tourEdges =
-                        _tourEdges -
-                          ij -
-                          kl +
-                          il +
-                          jk
+                        _tourEdges - ij - kl + il + jk
+
+                      console.writeln()
+
+                      console.writeln(
+                        "Removed tour edges",
+                        Set(ij, kl)
+                          .toAnchorStrings(graph)
+                      )
+
+                      console.writeln()
+
+                      console.writeln(
+                        "Added tour edges",
+                        Set(il, jk)
+                          .toAnchorStrings(graph)
+                      )
+
+                      val improvedTourLength =
+                        _tourEdges
+                          .toList
+                          .map(_.weight)
+                          .sum
+
+                      val tourLengthImprovement =
+                        initialTourLength - improvedTourLength
+
+                      console.writeln()
+
+                      console.writeln("Tour length improvement", tourLengthImprovement)
+
+                      console.writeln()
 
                       improved =
                         true
