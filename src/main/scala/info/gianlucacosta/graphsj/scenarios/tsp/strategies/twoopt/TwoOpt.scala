@@ -1,9 +1,10 @@
 package info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoopt
 
-import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspRuntimeEdge, TspRuntimeVertex, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.{GoOn, Succeed}
+import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.helios.collections.SmartFormat._
 
 object TwoOpt {
   val StrategyName: String =
@@ -85,115 +86,70 @@ class TwoOpt(
     improved =
       false
 
-    Range(0, _tourVertexes.size - 3)
-      .foreach(i => {
-        println(s"@@@@@@@@@@@@@@@ i = ${i}")
+    Range(0, _tourVertexes.size - 3).foreach(i => {
+      val j =
+        i + 1
 
-        val j =
-          i + 1
+      Range(i + 2, _tourVertexes.size - 1).foreach(k => {
+        val l =
+          k + 1
 
-        println(s"@@@@@@@@@@@@@@@ j = ${j}")
+        val vi =
+          _tourVertexes(i)
 
-        Range(j + 1, _tourVertexes.size - 1)
-          .foreach(k => {
-            println(s"@@@@@@@@@@@@@@@ k = ${k}")
+        val vj =
+          _tourVertexes(j)
 
-            val l =
-              k + 1
+        val vk =
+          _tourVertexes(k)
 
-            println(s"@@@@@@@@@@@@@@@ l = ${l}")
+        val vl =
+          _tourVertexes(l)
 
-            val vi =
-              _tourVertexes(i)
+        val ij =
+          graph
+            .getMinLinkBetween(vi, vj)
+            .get
 
-            val vj =
-              _tourVertexes(j)
+        val kl =
+          graph
+            .getMinLinkBetween(vk, vl)
+            .get
 
-            val vk =
-              _tourVertexes(k)
+        val currentEdges =
+          Set(ij, kl)
 
-            val vl =
-              _tourVertexes(l)
+        graph.getMinLinkBetween(vi, vk).foreach(ik =>
+          graph.getMinLinkBetween(vj, vl).foreach(jl => {
+            val potentialEdges =
+              Set(ik, jl)
 
+            val weightLoss =
+              currentEdges.totalWeight - potentialEdges.totalWeight
 
-            graph.getMinLinkBetween(vi, vj).foreach(ij =>
-              graph.getMinLinkBetween(vk, vl).foreach(kl =>
-                graph.getMinLinkBetween(vi, vl).foreach(il =>
-                  graph.getMinLinkBetween(vj, vk).foreach(jk => {
-                    if (
-                      _tourEdges.contains(ij) &&
-                        _tourEdges.contains(kl) &&
-                        !_tourEdges.contains(il) &&
-                        !_tourEdges.contains(jk)
-                    ) {
-                      val weightToRemove =
-                        ij.weight + kl.weight
+            if (weightLoss > 0) {
+              _tourEdges =
+                _tourEdges -- currentEdges ++ potentialEdges
 
-                      val replacingWeight =
-                        il.weight + jk.weight
+              val subtourVertexesToReverse =
+                _tourVertexes.slice(j, l)
 
-                      if (weightToRemove > replacingWeight) {
-                        val initialTourLength = {
-                          _tourEdges //TODO! factorize this as .getTotalWeight!
-                            .toList
-                            .map(_.weight)
-                            .sum
-                        }
-                        val tourSegmentsToReverse =
-                          _tourVertexes.slice(
-                            j,
-                            j + k - i
-                          )
+              _tourVertexes =
+                _tourVertexes.take(j) ++
+                  subtourVertexesToReverse.reverse ++
+                  _tourVertexes.drop(l)
 
-                        _tourVertexes =
-                          _tourVertexes.take(j) ++
-                            tourSegmentsToReverse.reverse ++
-                            _tourVertexes.drop(l)
+              console.writeln()
+              console.writeln(s"Replaced tour edges s${currentEdges.toAnchorStrings(graph).toSet.toSmartString} with ${potentialEdges.toAnchorStrings(graph).toSet.toSmartString}. Weight loss: ${Numbers.smartString(weightLoss)}")
+              console.writeln()
 
-                        _tourEdges =
-                          _tourEdges - ij - kl + il + jk
-
-                        console.writeln()
-
-                        console.writeln(
-                          "Removed tour edges",
-                          Set(ij, kl)
-                            .toAnchorStrings(graph)
-                        )
-
-                        console.writeln()
-
-                        console.writeln(
-                          "Added tour edges",
-                          Set(il, jk)
-                            .toAnchorStrings(graph)
-                        )
-
-                        val improvedTourLength =
-                          _tourEdges
-                            .toList
-                            .map(_.weight)
-                            .sum
-
-                        val tourLengthImprovement =
-                          initialTourLength - improvedTourLength
-
-                        console.writeln()
-
-                        console.writeln("Tour length improvement", tourLengthImprovement)
-
-                        console.writeln()
-
-                        improved =
-                          true
-                      }
-                    }
-                  })
-                )
-              )
-            )
+              improved =
+                true
+            }
           })
+        )
       })
+    })
 
     if (improved)
       GoOn()
