@@ -120,60 +120,73 @@ class TwoOpt(
               graph.getMinLinkBetween(vk, vl).foreach(kl =>
                 graph.getMinLinkBetween(vi, vl).foreach(il =>
                   graph.getMinLinkBetween(vj, vk).foreach(jk => {
-                    if (ij.weight + kl.weight > il.weight + jk.weight) {
-                      val initialTourLength = {
-                        _tourEdges //TODO! factorize this as .getTotalWeight!
-                          .toList
-                          .map(_.weight)
-                          .sum
-                      }
-                      val tourSegmentsToReverse =
-                        _tourVertexes.slice(
-                          j,
-                          j + k - i
+                    if (
+                      _tourEdges.contains(ij) &&
+                        _tourEdges.contains(kl) &&
+                        !_tourEdges.contains(il) &&
+                        !_tourEdges.contains(jk)
+                    ) {
+                      val weightToRemove =
+                        ij.weight + kl.weight
+
+                      val replacingWeight =
+                        il.weight + jk.weight
+
+                      if (weightToRemove > replacingWeight) {
+                        val initialTourLength = {
+                          _tourEdges //TODO! factorize this as .getTotalWeight!
+                            .toList
+                            .map(_.weight)
+                            .sum
+                        }
+                        val tourSegmentsToReverse =
+                          _tourVertexes.slice(
+                            j,
+                            j + k - i
+                          )
+
+                        _tourVertexes =
+                          _tourVertexes.take(j) ++
+                            tourSegmentsToReverse.reverse ++
+                            _tourVertexes.drop(l)
+
+                        _tourEdges =
+                          _tourEdges - ij - kl + il + jk
+
+                        console.writeln()
+
+                        console.writeln(
+                          "Removed tour edges",
+                          Set(ij, kl)
+                            .toAnchorStrings(graph)
                         )
 
-                      _tourVertexes =
-                        _tourVertexes.take(j) ++
-                          tourSegmentsToReverse.reverse ++
-                          _tourVertexes.drop(l)
+                        console.writeln()
 
-                      _tourEdges =
-                        _tourEdges - ij - kl + il + jk
+                        console.writeln(
+                          "Added tour edges",
+                          Set(il, jk)
+                            .toAnchorStrings(graph)
+                        )
 
-                      console.writeln()
+                        val improvedTourLength =
+                          _tourEdges
+                            .toList
+                            .map(_.weight)
+                            .sum
 
-                      console.writeln(
-                        "Removed tour edges",
-                        Set(ij, kl)
-                          .toAnchorStrings(graph)
-                      )
+                        val tourLengthImprovement =
+                          initialTourLength - improvedTourLength
 
-                      console.writeln()
+                        console.writeln()
 
-                      console.writeln(
-                        "Added tour edges",
-                        Set(il, jk)
-                          .toAnchorStrings(graph)
-                      )
+                        console.writeln("Tour length improvement", tourLengthImprovement)
 
-                      val improvedTourLength =
-                        _tourEdges
-                          .toList
-                          .map(_.weight)
-                          .sum
+                        console.writeln()
 
-                      val tourLengthImprovement =
-                        initialTourLength - improvedTourLength
-
-                      console.writeln()
-
-                      console.writeln("Tour length improvement", tourLengthImprovement)
-
-                      console.writeln()
-
-                      improved =
-                        true
+                        improved =
+                          true
+                      }
                     }
                   })
                 )
