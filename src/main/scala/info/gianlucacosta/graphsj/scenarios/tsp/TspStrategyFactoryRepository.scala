@@ -8,8 +8,8 @@ object TspStrategyFactoryRepository {
   val strategyFactories: List[TspStrategyFactory] =
     List(
       //TODO!
-      /*new NearestNeighborFactory,
-      new MultiFragmentFactory,*/
+      new NearestNeighborFactory,
+      new MultiFragmentFactory,
       new TwoOptFactory
     )
 }

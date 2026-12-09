@@ -1,8 +1,9 @@
 package info.gianlucacosta.graphsj.scenarios.tsp
 
+import info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoopt.TwoOpt
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicWeightedLink, Succeed}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicWeightedLink, GoOn, Succeed}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
 class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
@@ -20,6 +21,9 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
   private var strategy: Option[TspStrategy] =
     None
+
+  private var startVertex: V =
+    _
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new TspRuntimeVertex(this)
@@ -62,6 +66,9 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
               graph
 
           askForStartVertex().mapToOutcome(startVertex => {
+            this.startVertex =
+              startVertex
+
             val strategy =
               strategyFactory.createStrategy()
 
@@ -112,10 +119,58 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
             console
         )
 
-        //TODO! Here, if the strategy is not an instance of Two-opt, ask whether Two-opt should be run!
-      }
+        tryToRunTwoOptPostProcessing()
+      } else
+        strategyOutcome
+    })
+  }
 
-      strategyOutcome
+  private def tryToRunTwoOptPostProcessing(): Outcome = {
+    strategy.mapToOutcome(strategy => {
+      if (!strategy.isInstanceOf[TwoOpt]) {
+        InputDialogs.askYesNoCancel(
+          header =
+            TspScenario.Name,
+          message =
+            "A feasible tour was found! Would you like to run the Two-Opt strategy to optimize it?"
+        ).mapToOutcome(shouldRunTwoOpt => {
+          if (shouldRunTwoOpt) {
+            setupTwoOptPostProcessor()
+
+            console.writeln()
+            console.writeln("The Two-Opt postprocessor is ready!")
+            console.writeln()
+
+            GoOn()
+          } else
+            Succeed()
+        })
+      } else
+        Succeed()
+    })
+  }
+
+  private def setupTwoOptPostProcessor(): Unit = {
+    strategy.foreach(strategy => {
+      val twoOpt =
+        new TwoOpt(
+          initialTourVertexes =
+            strategy.tourVertexes,
+          initialTourEdges =
+            strategy.tourEdges
+        )
+
+      twoOpt.onInit(
+        graph =
+          graph,
+        console =
+          console,
+        startVertex =
+          startVertex
+      )
+
+      this.strategy =
+        Some(twoOpt)
     })
   }
 
