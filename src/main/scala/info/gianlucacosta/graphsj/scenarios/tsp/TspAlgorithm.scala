@@ -191,7 +191,9 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
       console.writeln(
         s"${pathKind} edges",
-        strategy.tourEdges
+        strategy
+          .tourEdges
+          .map(_.toAnchorString(graph))
       )
 
       console.writeln()
