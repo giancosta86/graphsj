@@ -11,6 +11,9 @@ object TwoApprox {
 }
 
 class TwoApprox extends TspStrategy {
+  private var startVertex : V =
+    _
+
   private var reversedTourVertexes: List[V] =
     Nil
 
@@ -31,6 +34,9 @@ class TwoApprox extends TspStrategy {
     true
 
   override def onInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+    this.startVertex =
+      startVertex
+
     reversedTourVertexes =
       List(startVertex)
 
@@ -98,6 +104,9 @@ class TwoApprox extends TspStrategy {
             .getMinLinkBetween(reversedTourVertexes.head, reversedTourVertexes.last) match {
 
             case Some(closingEdge) =>
+              reversedTourVertexes =
+                startVertex :: reversedTourVertexes
+
               _tourEdges +=
                 closingEdge
 
