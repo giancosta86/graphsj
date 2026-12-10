@@ -1,5 +1,6 @@
 package info.gianlucacosta.graphsj
 
+import info.gianlucacosta.graphsj.scenarios.hamilton.HamiltonScenarioFactory
 import info.gianlucacosta.graphsj.scenarios.tsp.TspScenarioFactory
 import info.gianlucacosta.graphsj.sdk.ScenarioFactory
 
@@ -62,7 +63,7 @@ class ScenarioRepository(baseDirectory: File) {
       new SppScenarioFactory
       new FordFulkersonScenarioFactory
       new CpmScenarioFactory
-      new HamiltonScenarioFactory*/
+      new HamiltonScenarioFactory,*/
       new TspScenarioFactory
     )
 }
