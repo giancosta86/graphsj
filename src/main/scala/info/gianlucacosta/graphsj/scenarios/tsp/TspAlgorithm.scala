@@ -176,15 +176,28 @@ class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
 
   override protected def printSnapshot(): Unit = {
     strategy.foreach(strategy => {
+      val pathKind =
+        if (strategy.tourEdges.size == graph.vertexes.size)
+          "Tour"
+        else
+          "Path"
+
       console.writeln(
-        "Tour vertexes",
+        s"${pathKind} vertexes",
         strategy.tourVertexes
       )
 
       console.writeln()
 
       console.writeln(
-        s"${if (strategy.tourEdges.size == graph.vertexes.size) "Tour" else "Path"} length",
+        s"${pathKind} edges",
+        strategy.tourEdges
+      )
+
+      console.writeln()
+
+      console.writeln(
+        s"${pathKind} length",
         strategy
           .tourEdges
           .totalWeight
