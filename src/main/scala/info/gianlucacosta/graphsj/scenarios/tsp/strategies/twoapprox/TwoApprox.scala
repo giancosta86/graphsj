@@ -27,7 +27,6 @@ class TwoApprox extends TspStrategy {
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
-  //TODO! Move this to ClassicAlgorithm itself?
   private var beforeMainSteps: Boolean =
     true
 
@@ -68,8 +67,13 @@ class TwoApprox extends TspStrategy {
   }
 
   override def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
-    beforeMainSteps =
-      false
+    if (beforeMainSteps) {
+      _tourEdges =
+        Set()
+
+      beforeMainSteps =
+        false
+    }
 
     getNextVertexAndEdge(graph) match {
       case Some((nextVertex, nextEdge)) =>
