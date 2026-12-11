@@ -1,10 +1,8 @@
 package info.gianlucacosta.graphsj
 
-import info.gianlucacosta.graphsj.icons.MainIcon
 import info.gianlucacosta.graphsj.windows.main.MainWindowController
-import info.gianlucacosta.helios.apps.{AppInfo, AuroraAppInfo}
 import info.gianlucacosta.helios.desktop.DesktopUtils
-import info.gianlucacosta.helios.fx.application.{AppBase, AppMain, SplashStage}
+import info.gianlucacosta.helios.fx.app.{AppInfo, AppBase, AppMain, SplashStage}
 import javafx.fxml.FXMLLoader
 import javafx.stage.Stage
 import scalafx.application.Platform
@@ -21,14 +19,14 @@ object App extends AppMain[App](classOf[App]) {
     new URL("https://api.github.com/repos/giancosta86/graphsJ-scenarios/releases/latest")
 
   private val MajorVersion =
-    ArtifactInfo.version.split('.').head
+    GraphsJAppInfo.version.split('.').head
 
   val DefaultExtension =
     s".gj${MajorVersion}"
 
   val ScenariosDirectory = new File(
     DesktopUtils.homeDirectory.get,
-    s".${ArtifactInfo.name}${MajorVersion}"
+    s".${GraphsJAppInfo.name}${MajorVersion}"
   )
 
   def ensureScenariosDirectory(): Unit = {
@@ -42,7 +40,7 @@ object App extends AppMain[App](classOf[App]) {
 }
 
 
-class App extends AppBase(AuroraAppInfo(ArtifactInfo, MainIcon)) {
+class App extends AppBase(GraphsJAppInfo) {
   override def startup(appInfo: AppInfo, splashStage: SplashStage, primaryStage: Stage): Unit = {
     App.ensureScenariosDirectory()
 

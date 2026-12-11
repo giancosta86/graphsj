@@ -4,7 +4,7 @@ import info.gianlucacosta.eighthbridge.fx.{GraphCanvas, VisualGraph}
 import info.gianlucacosta.graphsj.sdk.ouputconsoles.TextAreaOutputConsole
 import info.gianlucacosta.graphsj.sdk.{Algorithm, OutputConsole}
 import info.gianlucacosta.graphsj.{App, ScenarioRepository}
-import info.gianlucacosta.helios.apps.AppInfo
+import info.gianlucacosta.helios.fx.app.AppInfo
 import info.gianlucacosta.helios.desktop.DesktopUtils
 import info.gianlucacosta.helios.fx.Includes._
 import info.gianlucacosta.helios.fx.dialogs.about.AboutBox
