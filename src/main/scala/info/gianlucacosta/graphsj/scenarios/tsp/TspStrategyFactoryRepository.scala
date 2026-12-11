@@ -8,10 +8,9 @@ import info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoopt.TwoOptFactory
 object TspStrategyFactoryRepository {
   val strategyFactories: List[TspStrategyFactory] =
     List(
-      //TODO!
-      /*new NearestNeighborFactory,
+      new NearestNeighborFactory,
       new MultiFragmentFactory,
-      new TwoOptFactory,*/
+      new TwoOptFactory,
       new TwoApproxFactory
     )
 }
