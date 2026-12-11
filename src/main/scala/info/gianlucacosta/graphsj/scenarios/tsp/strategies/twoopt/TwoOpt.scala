@@ -4,7 +4,7 @@ import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspRuntimeEdge, T
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.{GoOn, Succeed}
 import info.gianlucacosta.helios.mathutils.Numbers
-import info.gianlucacosta.helios.collections.SmartFormat._
+import info.gianlucacosta.helios.collections.CollectionsSmartFormat._
 
 object TwoOpt {
   val StrategyName: String =

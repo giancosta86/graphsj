@@ -1,8 +1,5 @@
 package info.gianlucacosta.graphsj
 
-import info.gianlucacosta.helios.artifact.PropertyArtifactInfo
-import info.gianlucacosta.helios.fx.mainicon.ResourceMainIconGallery
+import info.gianlucacosta.helios.fx.app.DefaultAppInfo
 
-object AppInfo
-  extends PropertyArtifactInfo
-  with ResourceMainIconGallery
+object AppInfo extends DefaultAppInfo

@@ -3,7 +3,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoapprox
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.{Cancel, Fail, GoOn, Succeed}
-import info.gianlucacosta.helios.collections.SmartFormat._
+import info.gianlucacosta.helios.collections.CollectionsSmartFormat._
 
 object TwoApprox {
   val StrategyName: String =
