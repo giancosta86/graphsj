@@ -19,14 +19,14 @@ object App extends AppMain[App](classOf[App]) {
     new URL("https://api.github.com/repos/giancosta86/graphsJ-scenarios/releases/latest")
 
   private val MajorVersion =
-    GraphsJAppInfo.version.split('.').head
+    AppInfo.version.split('.').head
 
   val DefaultExtension =
     s".gj${MajorVersion}"
 
   val ScenariosDirectory = new File(
     DesktopUtils.homeDirectory.get,
-    s".${GraphsJAppInfo.name}${MajorVersion}"
+    s".${AppInfo.name}${MajorVersion}"
   )
 
   def ensureScenariosDirectory(): Unit = {
@@ -39,8 +39,7 @@ object App extends AppMain[App](classOf[App]) {
   }
 }
 
-
-class App extends AppBase(GraphsJAppInfo) {
+class App extends AppBase(AppInfo) {
   override def startup(appInfo: AppInfo, splashStage: SplashStage, primaryStage: Stage): Unit = {
     App.ensureScenariosDirectory()
 
