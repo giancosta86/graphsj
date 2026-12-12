@@ -6,7 +6,7 @@ import info.gianlucacosta.graphsj.sdk.classic._
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 
-class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
+class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
   override type DesignV =
     ClassicDesignVertex
 

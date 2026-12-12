@@ -2,11 +2,11 @@ package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.eighthbridge.core.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, GoOn, Succeed}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicDirectedAlgorithm, GoOn, Succeed}
 import info.gianlucacosta.helios.mathutils.Numbers
 
 class CpmAlgorithm(verbose: Boolean)
-  extends ClassicAlgorithm(verbose)
+  extends ClassicDirectedAlgorithm(verbose)
 {
   override type DesignV =
     ClassicDesignVertex

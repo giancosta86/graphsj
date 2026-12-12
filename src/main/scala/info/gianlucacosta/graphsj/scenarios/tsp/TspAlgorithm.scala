@@ -3,10 +3,10 @@ package info.gianlucacosta.graphsj.scenarios.tsp
 import info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoopt.TwoOpt
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicWeightedLink, GoOn, Succeed}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicUndirectedAlgorithm, ClassicWeightedLink, GoOn, Succeed}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
-class TspAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
+class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose) {
   override type DesignV =
     ClassicDesignVertex
 

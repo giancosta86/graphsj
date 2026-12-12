@@ -8,7 +8,7 @@ import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeEdge
 
 import scala.language.implicitConversions
 
-class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
+class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose) {
   override type DesignV =
     ClassicDesignVertex
 
