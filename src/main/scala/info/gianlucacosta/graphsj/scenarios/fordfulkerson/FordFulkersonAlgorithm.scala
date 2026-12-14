@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.fordfulkerson
 
-import info.gianlucacosta.eighthbridge.core.facets.Weight
+import info.gianlucacosta.eighthbridge.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc

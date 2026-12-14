@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
-import info.gianlucacosta.eighthbridge.core.facets.Weight
+import info.gianlucacosta.eighthbridge.facets.Weight
 import info.gianlucacosta.eighthbridge.fx.controllers.primitive.SingleLink
 import info.gianlucacosta.eighthbridge.fx.vertexnodes.plain.PlainVertexNode
 import info.gianlucacosta.eighthbridge.fx.{VertexNode, VisualLink, VisualVertex}

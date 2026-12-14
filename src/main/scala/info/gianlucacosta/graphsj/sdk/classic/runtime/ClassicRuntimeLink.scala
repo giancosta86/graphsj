@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic.runtime
 
-import info.gianlucacosta.eighthbridge.core.facets.{HasSelectedSettable, HasStyleClasses}
+import info.gianlucacosta.eighthbridge.facets.{HasSelectedSettable, HasStyleClasses}
 import info.gianlucacosta.eighthbridge.fx.VisualLink
 import info.gianlucacosta.eighthbridge.fx.facets.HasHandlesSettable
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithm

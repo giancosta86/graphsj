@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.tsp
 
-import info.gianlucacosta.eighthbridge.core.Graph
+import info.gianlucacosta.eighthbridge.Graph
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 
 trait TspStrategy {

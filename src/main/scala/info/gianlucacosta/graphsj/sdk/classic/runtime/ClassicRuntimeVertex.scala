@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic.runtime
 
-import info.gianlucacosta.eighthbridge.core.facets.{HasLabel, HasNameSettable, HasSelectedSettable, HasStyleClasses}
+import info.gianlucacosta.eighthbridge.facets.{HasLabel, HasNameSettable, HasSelectedSettable, HasStyleClasses}
 import info.gianlucacosta.eighthbridge.fx.VisualVertex
 import info.gianlucacosta.eighthbridge.fx.facets.HasCenterSettable
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithm

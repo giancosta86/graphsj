@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
-import info.gianlucacosta.eighthbridge.core.facets.{HasWeight, Weight}
+import info.gianlucacosta.eighthbridge.facets.{HasWeight, Weight}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 
 class CpmRuntimeArc(algorithm: CpmAlgorithm)

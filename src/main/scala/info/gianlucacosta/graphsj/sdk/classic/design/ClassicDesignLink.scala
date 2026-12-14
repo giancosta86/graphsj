@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic.design
 
-import info.gianlucacosta.eighthbridge.core.facets.HasSelectedSettable
+import info.gianlucacosta.eighthbridge.facets.HasSelectedSettable
 import info.gianlucacosta.eighthbridge.fx.VisualLink
 import info.gianlucacosta.eighthbridge.fx.facets.HasHandlesSettable
 

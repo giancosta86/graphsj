@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.tsp.strategies.multifragment
 
-import info.gianlucacosta.eighthbridge.core.undirected.UnionFind
+import info.gianlucacosta.eighthbridge.undirected.UnionFind
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.{Fail, GoOn, Succeed}
@@ -46,15 +46,9 @@ class MultiFragment extends TspStrategy {
       graph
         .links
         .toList
-        .sortBy(link => {
-            val sortedNameAnchors =
-              graph
-                .getAnchorPair(link)
-                .get
-                .sortedNamePair
-
-            (link.weight, sortedNameAnchors)
-          })
+        .sortBy(link =>
+          (link.weight, graph.getAnchorPair(link).get.toString)
+        )
 
     GoOn()
   }

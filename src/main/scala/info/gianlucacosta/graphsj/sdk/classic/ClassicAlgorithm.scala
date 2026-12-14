@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
-import info.gianlucacosta.eighthbridge.core.{DirectedGraph, Graph, UndirectedGraph}
+import info.gianlucacosta.eighthbridge.{DirectedGraph, Graph, UndirectedGraph}
 import info.gianlucacosta.eighthbridge.fx.VisualGraph
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignLink, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeLink, ClassicRuntimeVertex}
@@ -169,7 +169,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
   protected def createRuntimeGraph(designGraph: DesignG): G =
     designGraph
-      .mapWithFacetsTo(
+      .copyWithFacetsTo(
         targetGraph =
           createTargetGraph(designGraph),
         targetVertexCreator =

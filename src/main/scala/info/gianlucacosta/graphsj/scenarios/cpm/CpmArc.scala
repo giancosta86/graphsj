@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
-import info.gianlucacosta.eighthbridge.core.facets.{HasLabel, HasStyleClasses}
+import info.gianlucacosta.eighthbridge.facets.{HasLabel, HasStyleClasses}
 import info.gianlucacosta.eighthbridge.fx.VisualArc
 import info.gianlucacosta.eighthbridge.fx.facets.HasOptionalCustomLabelCenterSettable
 

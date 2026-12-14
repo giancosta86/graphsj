@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
-import info.gianlucacosta.eighthbridge.core.DirectedGraph
+import info.gianlucacosta.eighthbridge.DirectedGraph
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignArc
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 

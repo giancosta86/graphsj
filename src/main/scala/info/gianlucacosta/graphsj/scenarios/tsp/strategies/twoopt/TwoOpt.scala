@@ -3,7 +3,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoopt
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspRuntimeEdge, TspRuntimeVertex, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.{GoOn, Succeed}
-import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.helios.maths.DoubleUtils._
 import info.gianlucacosta.helios.collections.CollectionsSmartFormat._
 
 object TwoOpt {
@@ -140,7 +140,7 @@ class TwoOpt(
                   _tourVertexes.drop(l)
 
               console.writeln()
-              console.writeln(s"Replaced tour edges s${currentEdges.toAnchorStrings(graph).toSet.toSmartString} with ${potentialEdges.toAnchorStrings(graph).toSet.toSmartString}. Weight loss: ${Numbers.smartString(weightLoss)}")
+              console.writeln(s"Replaced tour edges s${currentEdges.toAnchorStrings(graph).toSet.toSmartString} with ${potentialEdges.toAnchorStrings(graph).toSet.toSmartString}. Weight loss: ${weightLoss.toSmartString}")
               console.writeln()
 
               improved =

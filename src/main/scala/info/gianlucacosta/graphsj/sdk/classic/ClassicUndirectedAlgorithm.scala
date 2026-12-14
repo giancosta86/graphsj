@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
-import info.gianlucacosta.eighthbridge.core.UndirectedGraph
+import info.gianlucacosta.eighthbridge.UndirectedGraph
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignEdge
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeEdge
 

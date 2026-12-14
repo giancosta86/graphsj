@@ -11,9 +11,6 @@ class FordFulkersonDesignController
     with EditLinkWeightAndCapacity
     with SingleLink {
 
-  override protected val enforceFiniteCapacity: Boolean =
-    false
-
   override protected def createVertex(): ClassicDesignVertex =
     new ClassicDesignVertex
 

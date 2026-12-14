@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
-import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.eighthbridge.facets.Weight
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 case class ActivityStats(
                         earlyStartTime: Weight,
@@ -17,7 +17,7 @@ case class ActivityStats(
 
   override def toString: String =
     if (isCritical)
-      Numbers.smartString(earlyStartTime) + "*"
+      earlyStartTime.toSmartString + "*"
     else
-      s"[${Numbers.smartString(earlyStartTime)};${Numbers.smartString(lateStartTime)}]"
+      s"[E:${earlyStartTime.toSmartString}; L:${lateStartTime.toSmartString}]"
 }

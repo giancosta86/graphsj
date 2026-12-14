@@ -1,6 +1,6 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
-import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, Styles, VisualGraph}
+import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, DefaultStyles, VisualGraph}
 import info.gianlucacosta.graphsj.sdk.Scenario
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeController
 import info.gianlucacosta.helios.desktop.DesktopUtils
@@ -20,7 +20,7 @@ abstract class ClassicScenario extends Scenario {
 
   override def stylesheets: List[String] =
     List(
-      Styles.resourceUrl,
+      DefaultStyles.resourceUrl,
       ClassicScenario.StylesResourceUrl
     )
       .map(_.toExternalForm)

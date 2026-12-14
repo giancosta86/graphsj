@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.spp
 
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeVertex
-import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 class SppRuntimeVertex(algorithm: SppAlgorithm)
   extends ClassicRuntimeVertex(algorithm) {
@@ -14,10 +14,10 @@ class SppRuntimeVertex(algorithm: SppAlgorithm)
           .closestPathVertexByVertex
           .get(this)
           .map(closestPathVertex =>
-            s"${name} [${closestPathVertex.name};${Numbers.smartString(pathLength)}]"
+            s"${name} [${closestPathVertex.name};${pathLength.toSmartString}]"
           )
           .getOrElse(
-            s"${name} [ø;${Numbers.smartString(pathLength)}]"
+            s"${name} [ø;${pathLength.toSmartString}]"
           )
       )
       .getOrElse(name)

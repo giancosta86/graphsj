@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.prim
 
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeVertex
-import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 class PrimRuntimeVertex(algorithm: PrimAlgorithm)
   extends ClassicRuntimeVertex(algorithm) {
@@ -12,7 +12,7 @@ class PrimRuntimeVertex(algorithm: PrimAlgorithm)
         val minDistanceFromTree =
           algorithm.minDistanceFromTreeByVertex(this)
 
-        s"${name} [${closestTreeVertex.name};${Numbers.smartString(minDistanceFromTree)}]"
+        s"${name} [${closestTreeVertex.name};${minDistanceFromTree.toSmartString}]"
       })
       .getOrElse(name)
   }

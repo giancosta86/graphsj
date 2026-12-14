@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeVertex
-import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 class CpmRuntimeVertex(algorithm: CpmAlgorithm)
   extends ClassicRuntimeVertex(algorithm) {
@@ -9,12 +9,12 @@ class CpmRuntimeVertex(algorithm: CpmAlgorithm)
     algorithm.getMinTime(this)
       .map(minTime => {
         val formattedMinTime =
-          Numbers.smartString(minTime)
+          minTime.toSmartString
 
         algorithm.getMaxTime(this)
           .map(maxTime => {
             val formattedMaxTime =
-              Numbers.smartString(maxTime)
+              maxTime.toSmartString
 
             s"${name} [${formattedMinTime};${formattedMaxTime}]"
           })

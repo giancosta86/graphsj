@@ -1,9 +1,9 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
-import info.gianlucacosta.eighthbridge.core.facets.Weight
+import info.gianlucacosta.eighthbridge.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
 import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicDirectedAlgorithm, GoOn, Succeed}
-import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 class CpmAlgorithm(verbose: Boolean)
   extends ClassicDirectedAlgorithm(verbose)
@@ -205,17 +205,17 @@ class CpmAlgorithm(verbose: Boolean)
         lineBuilder.append(" --> ")
 
         lineBuilder.append("EST=")
-        lineBuilder.append(Numbers.smartString(stats.earlyStartTime))
+        lineBuilder.append(stats.earlyStartTime.toSmartString)
 
         lineBuilder.append(" ")
 
         lineBuilder.append("LST=")
-        lineBuilder.append(Numbers.smartString(stats.lateStartTime))
+        lineBuilder.append(stats.lateStartTime.toSmartString)
 
         lineBuilder.append(" ")
 
         lineBuilder.append("S=")
-        lineBuilder.append(Numbers.smartString(stats.float))
+        lineBuilder.append(stats.float.toSmartString)
 
         if (stats.isCritical) {
           lineBuilder.append(" CRITICAL")

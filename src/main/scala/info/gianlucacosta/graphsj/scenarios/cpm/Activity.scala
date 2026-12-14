@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
-import info.gianlucacosta.eighthbridge.core.facets.Weight
-import info.gianlucacosta.helios.mathutils.Numbers
+import info.gianlucacosta.eighthbridge.facets.Weight
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 case class Activity(
                    name: String,
@@ -11,5 +11,5 @@ case class Activity(
   require(duration > 0)
 
   override def toString: String =
-    s"${name}, ${Numbers.smartString(duration)}"
+    s"${name}, ${duration.toSmartString}"
 }
