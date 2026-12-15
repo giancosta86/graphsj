@@ -146,7 +146,7 @@ class MultiFragment extends TspStrategy {
 
       fringeByVertex =
         fringeByVertex
-          .map { //TODO! Check the uses of .mapValues() all over the codebase!
+          .map {
             case (vertex, fringe) =>
               vertex -> (fringe - currentVertex)
           }
