@@ -597,11 +597,15 @@ class MainWindowController {
 
 
   def installPredefinedScenarios(): Unit = {
-    workspace.installPredefinedScenarios()
+    //TODO!
+    //workspace.installPredefinedScenarios()
+    Alerts.showInfo("The predefined scenarios are already installed, in this pre-release version!")
   }
 
   def showScenariosDirectory(): Unit = {
-    workspace.showScenariosDirectory()
+    //TODO!
+    //workspace.showScenariosDirectory()
+    Alerts.showInfo("The predefined scenarios are already installed, in this pre-release version!")
   }
 
 
