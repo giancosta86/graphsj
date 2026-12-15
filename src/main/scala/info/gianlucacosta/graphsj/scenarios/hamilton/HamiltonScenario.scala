@@ -20,10 +20,8 @@ class HamiltonScenario
     HamiltonScenario.Name
 
   override def stylesheets: List[String] =
-      super.stylesheets ++
-        List(
-          HamiltonScenario.StylesResourceUrl.toExternalForm
-        )
+      super.stylesheets :+
+        HamiltonScenario.StylesResourceUrl.toExternalForm
 
   override def createAlgorithm(): Algorithm =
     new HamiltonAlgorithm(verbose)
