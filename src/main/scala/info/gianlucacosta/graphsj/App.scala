@@ -22,7 +22,7 @@ object App extends AppMain[App](classOf[App]) {
     AppInfo.version.split('.').head
 
   val DefaultExtension =
-    s".gj${MajorVersion}"
+    s".gj${MajorVersion}${if (AppInfo.release) "" else "-SNAPSHOT"}"
 
   val ScenariosDirectory = new File(
     DesktopUtils.homeDirectory.get,
