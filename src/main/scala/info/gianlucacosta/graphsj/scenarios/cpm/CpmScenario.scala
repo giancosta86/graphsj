@@ -21,7 +21,10 @@ class CpmScenario
 
   //TODO! This should probably be revised for enhanced ergonomy
   override def stylesheets: List[String] =
-    CpmScenario.StylesResourceUrl.toExternalForm :: super.stylesheets
+    super.stylesheets ++
+      List(
+        CpmScenario.StylesResourceUrl.toExternalForm
+      )
 
   override def createAlgorithm(): Algorithm =
     new CpmAlgorithm(verbose)
