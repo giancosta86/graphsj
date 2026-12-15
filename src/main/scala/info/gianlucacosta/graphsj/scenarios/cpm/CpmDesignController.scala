@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.eighthbridge.facets.Weight
-import info.gianlucacosta.eighthbridge.fx.controllers.primitive.SingleLink
+import info.gianlucacosta.eighthbridge.fx.controllers.primitive.{EditLink, SingleLink}
 import info.gianlucacosta.eighthbridge.fx.vertexnodes.plain.PlainVertexNode
 import info.gianlucacosta.eighthbridge.fx.{VertexNode, VisualLink, VisualVertex}
 import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignController, ClassicDesignLink, ClassicDesignVertex}
@@ -85,7 +85,7 @@ class CpmDesignController
   private def askForName(initialName: String): Option[String] =
     InputDialogs.askForString(
       header =
-        "Edit link...",
+        EditLink.Header,
       message =
         "Activity name (or empty):",
       initialValue =
@@ -95,7 +95,7 @@ class CpmDesignController
   private def askForDuration(initialDuration: Weight): Option[Weight] =
     InputDialogs.askForDouble(
       header =
-        "Edit link...",
+        EditLink.Header,
       message =
         "Activity duration:",
       initialValue =
