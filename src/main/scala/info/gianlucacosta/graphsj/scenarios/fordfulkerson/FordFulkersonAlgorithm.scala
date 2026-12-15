@@ -88,7 +88,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeArc(this) with ClassicWeightedLink
 
-  override protected def onInit(): Outcome = {
+  override protected def handleInit(): Outcome = {
     askForStartAndStopVertex().mapToOutcome {
       case (startVertex, stopVertex) =>
         this.startVertex =
@@ -101,7 +101,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     }
   }
 
-  override protected def onMainStep(): Outcome = {
+  override protected def handleMainStep(): Outcome = {
     val result =
       stepIndex % 3 match {
         case 1 =>

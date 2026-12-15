@@ -31,7 +31,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new TspRuntimeEdge(this)
 
-  override protected def onInit(): Outcome = {
+  override protected def handleInit(): Outcome = {
     InputDialogs.askForItem(
         header =
           TspScenario.Name,
@@ -97,7 +97,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
       })
   }
 
-  override protected def onMainStep(): Outcome = {
+  override protected def handleMainStep(): Outcome = {
     printStepBeginning()
 
     strategy.mapToOutcome(strategy => {

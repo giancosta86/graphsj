@@ -51,7 +51,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
   override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
     new ClassicRuntimeEdge(this) with ClassicWeightedLink
 
-  override protected def onInit(): Outcome =
+  override protected def handleInit(): Outcome =
     askForStartVertex()
       .mapToOutcome(startVertex => {
         treeVertexes =
@@ -77,7 +77,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
       })
 
 
-  override protected def onMainStep(): Outcome = {
+  override protected def handleMainStep(): Outcome = {
     printStepBeginning()
 
     printSnapshot()

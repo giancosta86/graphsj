@@ -36,11 +36,26 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   def canceled: Boolean =
     _canceled
 
+  private var _failed: Boolean =
+    false
+
+  def failed: Boolean =
+    _failed
+
   private var _succeeded: Boolean =
     false
 
   def succeeded: Boolean =
     _succeeded
+
+  private var _crashed: Boolean =
+    false
+
+  def crashed: Boolean =
+    _crashed
+
+  def active: Boolean =
+    !_canceled && !_failed && !_succeeded && !_crashed
 
   private var _stepIndex: Int =
     -1
@@ -60,26 +75,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def console: OutputConsole =
     _console
 
-  private def runWithVirtualConsole(methodUsingVirtualConsole: () => Unit)(nonEmptyTextHandler: String => Unit): Unit = {
-    val actualConsole =
-      _console
-
-    val virtualConsole =
-      new BufferedOutputConsole
-
-    try {
-      _console =
-        virtualConsole
-
-      methodUsingVirtualConsole()
-    } finally {
-      _console =
-        actualConsole
-    }
-
-    virtualConsole.withNonEmptyText(nonEmptyTextHandler)
-  }
-
   override def runStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): (VisualGraph, Boolean) = {
     _stepIndex =
       stepIndex
@@ -94,60 +89,54 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
             _graph =
               createRuntimeGraph(graph.downcast)
 
-            runInitStep()
+            checkRequirements()
+
+            handleInit()
 
           case _ =>
             _graph =
               graph.downcast
 
-            runMainStep()
+            console.writeln()
+            console.writeHeader("Step " + stepIndex);
+
+            handleMainStep()
         }
 
       stepOutcome match {
         case Succeed(_) =>
+          _succeeded =
+            true
           onSuccess()
 
         case Fail(_) =>
+          _failed =
+            true
           onFailure()
 
         case Cancel(_) =>
+          _canceled =
+            true
           onCancellation()
 
         case _ =>
           // Just do nothing
       }
 
+      stepOutcome
+        .graph
+        .foreach(_graph = _)
+
       (_graph, stepOutcome.hasNextStep)
     } catch {
       case e: Exception =>
+        _crashed =
+          true
+
         onException(e)
 
-        (graph, false)
+        (_graph, false)
     }
-  }
-
-  private def runInitStep(): Outcome = {
-    checkRequirements()
-
-    val initOutcome =
-      onInit()
-
-    setFlagsFromOutcome(initOutcome)
-
-    initOutcome.graph.foreach(updatedGraph =>
-      _graph =
-        updatedGraph
-    )
-
-    initOutcome
-  }
-
-  private def setFlagsFromOutcome(outcome: Outcome): Unit = {
-    _succeeded =
-      outcome.isInstanceOf[Succeed[_, _]]
-
-    _canceled =
-      outcome.isInstanceOf[Cancel[_, _]]
   }
 
   protected def createRuntimeGraph(designGraph: DesignG): G =
@@ -161,6 +150,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
             createRuntimeLink
       )
 
+  //TODO! This should be clarified, while not clashing with the name above
   protected def createTargetGraph(designGraph: DesignG): G
 
   protected def createRuntimeVertex(designVertex: DesignV): V
@@ -179,7 +169,43 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
     )
   }
 
-  protected def onInit(): Outcome
+  protected def handleInit(): Outcome
+
+  protected def handleMainStep(): Outcome
+
+  protected def onCancellation(): Unit = {
+    _console.writeEmphasized("ALGORITHM CANCELED")
+  }
+
+  protected def onSuccess(): Unit = {
+    console.writeHeader("SOLUTION")
+  }
+
+  protected def onFailure(): Unit = {
+    console.writeEmphasized("NO SOLUTION CAN BE FOUND")
+  }
+
+  private def onException(exception: Exception): Unit = {
+    console.writeHeader("ERROR WHILE RUNNING THE ALGORITHM")
+
+    val message =
+      Option(exception.getMessage)
+        .getOrElse("An exception occurred")
+
+    console.writeln(message)
+
+    Alerts.showWarning(
+      header =
+        "Error while running the algorithm",
+      message =
+        message
+    )
+
+    System.err.println()
+    System.err.println("EXCEPTION HANDLED:")
+    exception.printStackTrace(System.err)
+    System.err.println()
+  }
 
   protected def printVertexLabels(): Unit = {
     _console.writeln("Vertex labels:")
@@ -194,69 +220,12 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       })
   }
 
-  def printStepBeginning(): Unit = {
+  protected def printStepBeginning(): Unit = {
     console.writeSubHeader("At the beginning of the step")
-    console.writeln()
   }
 
-  def printStepEnd(): Unit = {
+  protected def printStepEnd(): Unit = {
     console.writeSubHeader("At the end of the step")
-    console.writeln()
-  }
-
-  private def runMainStep(): Outcome = {
-    _console.writeln()
-    _console.writeHeader("Step " + stepIndex);
-    _console.writeln();
-
-    val mainStepOutcome =
-      onMainStep()
-
-    setFlagsFromOutcome(mainStepOutcome)
-
-    mainStepOutcome.graph.foreach(updatedGraph =>
-      _graph =
-        updatedGraph
-    )
-
-    mainStepOutcome
-  }
-
-  protected def onMainStep(): Outcome
-
-  protected def onCancellation(): Unit = {
-    _console.writeEmphasized("ALGORITHM CANCELED")
-  }
-
-  protected def onSuccess(): Unit = {
-    console.writeHeader("SOLUTION")
-    console.writeln()
-  }
-
-  protected def onFailure(): Unit = {
-    console.writeEmphasized("NO SOLUTION CAN BE FOUND")
-  }
-
-  private def onException(exception: Exception): Unit = {
-    _console.writeEmphasized("ERROR WHILE RUNNING THE ALGORITHM")
-
-    val message =
-      Option(exception.getMessage)
-        .getOrElse("")
-
-    _console.writeln(message)
-
-    Alerts.showWarning(
-      header =
-        "Error while running the algorithm",
-      message =
-        message
-    )
-
-    System.err.println()
-    System.err.println("EXCEPTION HANDLED:")
-    exception.printStackTrace(System.err)
-    System.err.println()
   }
 
   def hasInPartialSolution(vertex: V): Boolean =
@@ -308,7 +277,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
     require(
       graph.vertexes.size >= 2,
-      "There must be at lest 2 vertexes in the graph!"
+      "There must be at least 2 vertexes in the graph!"
     )
 
     askForStartVertex()

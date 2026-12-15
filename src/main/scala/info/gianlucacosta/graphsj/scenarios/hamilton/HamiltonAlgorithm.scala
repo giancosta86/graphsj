@@ -93,7 +93,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     )
   }
 
-  override protected def onInit(): Outcome =
+  override protected def handleInit(): Outcome =
     askForStartVertex()
       .mapToOutcome(startVertex => {
         this.startVertex =
@@ -204,7 +204,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       )
   }
 
-  override protected def onMainStep(): Outcome = {
+  override protected def handleMainStep(): Outcome = {
     currentVertex match {
       case Some(currentVertex) =>
         val currentFringe =

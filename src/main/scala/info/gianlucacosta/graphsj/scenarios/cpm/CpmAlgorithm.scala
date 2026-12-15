@@ -69,7 +69,7 @@ class CpmAlgorithm(verbose: Boolean)
     )
   }
 
-  override protected def onInit(): Outcome = {
+  override protected def handleInit(): Outcome = {
     val (indexedGraph, reversedSortedVertexes) =
       graph.fold(
         (graph, List[V]())
@@ -103,7 +103,7 @@ class CpmAlgorithm(verbose: Boolean)
     GoOn(indexedGraph)
   }
 
-  override protected def onMainStep(): Outcome =
+  override protected def handleMainStep(): Outcome =
     stepIndex match {
       case 1 =>
         computeMinTimes()
