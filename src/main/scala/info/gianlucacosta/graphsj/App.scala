@@ -21,8 +21,15 @@ object App extends AppMain[App](classOf[App]) {
   private val MajorVersion =
     AppInfo.version.split('.').head
 
+  private val
+    extensionSuffix: String =
+      if (AppInfo.release)
+        ""
+      else
+        "-SNAPSHOT"
+
   val DefaultExtension =
-    s".gj${MajorVersion}${if (AppInfo.release) "" else "-SNAPSHOT"}"
+    s".gj${MajorVersion}${extensionSuffix}"
 
   val ScenariosDirectory = new File(
     DesktopUtils.homeDirectory.get,
