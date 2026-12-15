@@ -5,7 +5,6 @@ import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeLink, Class
 
 
 object ClassicAlgorithmStepOutcome {
-  //TODO! Use this as much as possible!
   implicit class OptionExtensions[
     T
   ](
@@ -85,7 +84,7 @@ object Succeed {
     Succeed(Some(graph))
 }
 
-case class Succeed[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private(
+case class Succeed[V <: ClassicRuntimeVertex, L <: ClassicRuntimeLink] private (
   graph: Option[Graph[V, L]]
 ) extends ClassicAlgorithmStepOutcome[V, L] {
   override val canProceed: Boolean =
