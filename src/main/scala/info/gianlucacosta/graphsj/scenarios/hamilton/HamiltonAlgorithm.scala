@@ -110,7 +110,11 @@ class HamiltonAlgorithm(verbose: Boolean)
 
         fringeByVertex =
           successorsByVertex
-            .mapValues(_ - startVertex)
+            .map {
+              case (vertex, successors) =>
+                vertex ->
+                  (successors - startVertex)
+            }
 
         InputDialogs.askYesNoCancel(
           header =
