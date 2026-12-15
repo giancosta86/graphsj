@@ -217,19 +217,11 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
 
   override def hasInPartialSolution(vertex: V): Boolean =
     strategy
-      .exists(_.hasInPartialSolution(vertex))
+      .exists(_.tourVertexes.contains(vertex))
 
   override def hasInPartialSolution(link: L): Boolean =
     strategy
-      .exists(_.hasInPartialSolution(link))
-
-  override def hasInSolution(vertex: V): Boolean =
-    strategy
-      .exists(_.hasInSolution(vertex))
-
-  override def hasInSolution(link: L): Boolean =
-    strategy
-      .exists(_.hasInSolution(link))
+      .exists(_.tourEdges.contains(link))
 
   def getLabel(vertex: V): String =
     strategy

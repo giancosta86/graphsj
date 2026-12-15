@@ -23,20 +23,6 @@ trait TspStrategy {
 
   def tourEdges: Set[L]
 
-  def hasInPartialSolution(vertex: V): Boolean =
-    tourVertexes
-      .contains(vertex)
-
-  def hasInPartialSolution(link: L): Boolean =
-    tourEdges
-      .contains(link)
-
-  def hasInSolution(vertex: V): Boolean =
-    hasInPartialSolution(vertex)
-
-  def hasInSolution(link: L): Boolean =
-    hasInPartialSolution(link)
-
   def getLabel(vertex: V): String =
     vertex.name
 }
