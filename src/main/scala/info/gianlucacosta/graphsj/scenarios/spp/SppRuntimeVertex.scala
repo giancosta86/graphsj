@@ -9,17 +9,16 @@ class SppRuntimeVertex(algorithm: SppAlgorithm)
     algorithm
       .pathLengthByVertex
       .get(this)
-      .map(pathLength =>
-        algorithm
-          .closestPathVertexByVertex
-          .get(this)
-          .map(closestPathVertex =>
-            s"${name} [${closestPathVertex.name};${pathLength.toSmartString}]"
-          )
-          .getOrElse(
-            s"${name} [ø;${pathLength.toSmartString}]"
-          )
-      )
+      .map(pathLength => {
+        val closestPathVertexName =
+          algorithm
+            .closestPathVertexByVertex
+            .get(this)
+            .map(_.name)
+            .getOrElse("ø")
+
+        s"${name} [${closestPathVertexName};${pathLength.toSmartString}]"
+      })
       .getOrElse(name)
   }
 }
