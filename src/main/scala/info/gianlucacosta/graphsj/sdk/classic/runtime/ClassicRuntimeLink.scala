@@ -9,7 +9,7 @@ abstract class ClassicRuntimeLink(algorithm: ClassicAlgorithm)
   extends VisualLink
   with HasSelectedSettable
   with HasHandlesSettable
-  with HasStyleClasses {
+  with HasStyleClasses { //TODO! Should I also add LabelSettable and OptionalLabelCenterSettable, while changing other traits?
   override def styleClasses: Set[String] = {
     if (!algorithm.succeeded &&
       algorithm.hasInPartialSolution(this.asInstanceOf[algorithm.L])) {
