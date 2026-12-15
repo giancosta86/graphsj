@@ -6,7 +6,7 @@ import info.gianlucacosta.eighthbridge.fx.linknodes.labeled.LabeledLinkNode
 import info.gianlucacosta.eighthbridge.fx.vertexnodes.labeled.LabeledVertexNode
 import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, LinkNode, VertexNode, VisualLink, VisualVertex}
 
-class ClassicControllerBase extends GraphCanvasController {
+class ClassicController extends GraphCanvasController {
   override def createVertexNode(vertex: VisualVertex): VertexNode =
     new LabeledVertexNode(graphCanvas, vertex)
 
