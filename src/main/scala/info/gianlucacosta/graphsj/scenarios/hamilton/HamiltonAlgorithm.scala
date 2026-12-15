@@ -175,7 +175,7 @@ class HamiltonAlgorithm(verbose: Boolean)
     })
   }
 
-  override protected def printSnapshot(): Unit = {
+  private def printSnapshot(): Unit = {
     console.writeln(
       "Circuit vertexes",
       reversedCircuitVertexes
@@ -324,7 +324,10 @@ class HamiltonAlgorithm(verbose: Boolean)
     }
   }
 
-  override protected def printSolution(): Unit = {
+
+  override protected def onSuccess(): Unit = {
+    super.onSuccess()
+
     console.writeln(
       "Vertexes in the Hamiltonian circuit",
       reversedCircuitVertexes

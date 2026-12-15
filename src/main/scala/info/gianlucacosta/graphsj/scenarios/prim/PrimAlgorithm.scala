@@ -45,8 +45,6 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
   def minDistanceFromTreeByVertex: Map[V, Weight] =
     _minDistanceFromTreeByVertex
 
-  private var nextTreeVertex: V = _
-
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new PrimRuntimeVertex(this)
 
@@ -78,48 +76,12 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
         GoOn()
       })
 
-  override protected def printLegend(): Unit = {
-    console.writeln(
-      "V",
-      "The graph vertexes"
-    )
-
-    console.writeln(
-      "W",
-      "Vertexes belonging to the tree in the current step"
-    )
-
-    console.writeln(
-      "E",
-      "Edges belonging to the tree in the current step"
-    )
-
-    console.writeln(
-      "Vbar",
-      "Vertex added to the tree in the current step"
-    )
-  }
-
-  protected override def printSnapshot(): Unit = {
-    console.writeln(
-      "W",
-      treeVertexes.sortedNames
-    )
-
-    console.writeln(
-      "V\\W",
-      (graph.vertexes -- treeVertexes).sortedNames
-    )
-
-    console.writeln(
-      "E",
-      treeEdges.toAnchorStrings(graph)
-    )
-
-    super.printSnapshot()
-  }
 
   override protected def onMainStep(): Outcome = {
+    printStepBeginning()
+
+    printSnapshot()
+
     val (nextTreeVertex, nextTreeEdge) =
       fringe
         .map(vertex => {
@@ -134,9 +96,6 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
             (vertex, bestEdge)
         }
         .minBy(_._2.weight)
-
-    this.nextTreeVertex =
-      nextTreeVertex
 
     treeVertexes +=
       nextTreeVertex
@@ -167,25 +126,35 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
     }
   }
 
-  override protected def printAfterMainStep(): Unit = {
-    console.writeln("Vbar", nextTreeVertex.name)
+  private def printSnapshot(): Unit = {
+    console.writeln(
+      "Tree vertexes",
+      treeVertexes.sortedNames
+    )
 
-    super.printAfterMainStep()
+    console.writeln(
+      "Tree edges",
+      treeEdges.toAnchorStrings(graph)
+    )
+
+    console.writeln(
+      "Tree weight",
+      treeWeight
+    )
   }
 
-  override protected def printSolution(): Unit = {
+  override protected def onSuccess(): Unit = {
+    super.onSuccess()
+
     console.writeln(
-      "Branches of the spanning tree",
+      "Tree edges",
       treeEdges.toAnchorStrings(graph)
     )
 
     console.writeln()
 
     //TODO! Remove every ";" from the code!
-    console.writeln(
-      "Total weight of the spanning tree",
-      treeWeight
-    )
+
   }
 
   override def hasInPartialSolution(vertex: V): Boolean =

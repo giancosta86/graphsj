@@ -102,16 +102,21 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   }
 
   override protected def onMainStep(): Outcome = {
-    stepIndex % 3 match {
-      case 1 =>
-        updateLabels()
+    val result =
+      stepIndex % 3 match {
+        case 1 =>
+          updateLabels()
 
-      case 2 =>
-        findAugmentingPaths()
+        case 2 =>
+          findAugmentingPaths()
 
-      case 0 =>
-        updateFlow()
-    }
+        case 0 =>
+          updateFlow()
+      }
+
+    printAfterMainStep()
+
+    result
   }
 
   private def updateLabels(): Outcome = {
@@ -269,7 +274,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     GoOn(updatedGraph)
   }
 
-  override protected def printAfterMainStep(): Unit = {
+  private def printAfterMainStep(): Unit = {
     stepIndex % 3 match {
       case 1 =>
         console.writeln("The vertex labels have been updated.")
@@ -297,11 +302,11 @@ class FordFulkersonAlgorithm(verbose: Boolean)
       case 0 =>
         console.writeln("The flows of the arcs in the augmenting path have been updated.")
     }
-
-    super.printAfterMainStep()
   }
 
   override protected def onSuccess(): Unit = {
+    super.onSuccess()
+
     _cutArcs =
       graph
         .links
@@ -311,9 +316,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
           isTagged(source) && !isTagged(target)
         })
-  }
 
-  override protected def printSolution(): Unit = {
     console.writeln(
       "Cut arcs",
       cutArcs.toAnchorStrings(graph)
@@ -323,6 +326,7 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
     console.writeln("Max flow", maxFlow)
   }
+
 
   override def hasInPartialSolution(vertex: V): Boolean =
     augmentingPathVertexes.contains(vertex)

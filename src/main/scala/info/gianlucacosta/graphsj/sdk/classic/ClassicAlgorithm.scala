@@ -105,13 +105,13 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
       stepOutcome match {
         case Succeed(_) =>
-          handleSuccess()
+          onSuccess()
 
         case Fail(_) =>
-          handleFailure()
+          onFailure()
 
         case Cancel(_) =>
-          handleCancellation()
+          onCancellation()
 
         case _ =>
           // Just do nothing
@@ -120,7 +120,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       (_graph, stepOutcome.hasNextStep)
     } catch {
       case e: Exception =>
-        handleException(e)
+        onException(e)
 
         (graph, false)
     }
@@ -138,23 +138,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       _graph =
         updatedGraph
     )
-
-    if (initOutcome.canProceed && verbose) {
-      runWithVirtualConsole(printLegend) { text =>
-        _console.writeHeader("Legend")
-        _console.writeln()
-        _console.write(text)
-        _console.writeln()
-      }
-
-      runWithVirtualConsole(printAfterInit) { text =>
-        _console.writeln()
-        _console.writeHeader("Before step 1")
-        _console.writeln()
-        _console.write(text)
-        _console.writeln()
-      }
-    }
 
     initOutcome
   }
@@ -198,14 +181,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
 
   protected def onInit(): Outcome
 
-  protected def printLegend(): Unit = {}
-
-  protected def printAfterInit(): Unit = {
-    printSnapshot()
-  }
-
-  protected def printSnapshot(): Unit = {
-    _console.writeln()
+  protected def printVertexLabels(): Unit = {
     _console.writeln("Vertex labels:")
     _console.writeln()
 
@@ -218,12 +194,20 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       })
   }
 
+  def printStepBeginning(): Unit = {
+    console.writeSubHeader("At the beginning of the step")
+    console.writeln()
+  }
+
+  def printStepEnd(): Unit = {
+    console.writeSubHeader("At the end of the step")
+    console.writeln()
+  }
+
   private def runMainStep(): Outcome = {
-    if (verbose) {
-      _console.writeln()
-      _console.writeHeader("Step " + stepIndex);
-      _console.writeln();
-    }
+    _console.writeln()
+    _console.writeHeader("Step " + stepIndex);
+    _console.writeln();
 
     val mainStepOutcome =
       onMainStep()
@@ -235,62 +219,26 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         updatedGraph
     )
 
-    if (mainStepOutcome.canProceed && verbose) {
-      runWithVirtualConsole(printAfterMainStep) {text =>
-        _console.writeln("At the end of the step:")
-        _console.writeln()
-        _console.write(text)
-        _console.writeln()
-      }
-    }
-
     mainStepOutcome
   }
 
   protected def onMainStep(): Outcome
 
-  protected def printAfterMainStep(): Unit = {
-    printSnapshot()
+  protected def onCancellation(): Unit = {
+    _console.writeEmphasized("ALGORITHM CANCELED")
   }
 
-  private def handleCancellation(): Unit = {
-    _console.writeln()
-    _console.writeln("*** ALGORITHM CANCELED ***")
-
-    onCancellation()
-  }
-
-  protected def onCancellation(): Unit = {}
-
-  private def handleSuccess(): Unit = {
-    onSuccess()
-
-    runWithVirtualConsole(printSolution) { text =>
-      _console.writeln()
-      _console.writeHeader("SOLUTION")
-      _console.writeln()
-      _console.write(text)
-    }
-  }
-
-  protected def onSuccess(): Unit = {}
-
-  private def handleFailure(): Unit = {
-    onFailure()
+  protected def onSuccess(): Unit = {
+    console.writeHeader("SOLUTION")
+    console.writeln()
   }
 
   protected def onFailure(): Unit = {
-    console.writeln()
-    console.writeln("*** NO SOLUTION CAN BE FOUND ***")
-    console.writeln()
+    console.writeEmphasized("NO SOLUTION CAN BE FOUND")
   }
 
-  protected def printSolution(): Unit = {}
-
-  private def handleException(exception: Exception): Unit = {
-    _console.writeln()
-    _console.writeln("*** ERROR WHILE RUNNING THE ALGORITHM ***")
-    _console.writeln()
+  private def onException(exception: Exception): Unit = {
+    _console.writeEmphasized("ERROR WHILE RUNNING THE ALGORITHM")
 
     val message =
       Option(exception.getMessage)

@@ -163,6 +163,8 @@ class CpmAlgorithm(verbose: Boolean)
   }
 
   override protected def onSuccess(): Unit = {
+    super.onSuccess()
+
     activityLinks
       .foreach(activityLink => {
         val (source, target) =
@@ -179,9 +181,7 @@ class CpmAlgorithm(verbose: Boolean)
         activityStatsByLink +=
           activityLink -> activityStats
       })
-  }
 
-  override protected def printSolution(): Unit = {
     console.writeHeader("Activity Table")
     console.writeln()
 

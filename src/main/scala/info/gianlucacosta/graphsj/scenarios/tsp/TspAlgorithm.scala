@@ -98,6 +98,8 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
   }
 
   override protected def onMainStep(): Outcome = {
+    printStepBeginning()
+
     strategy.mapToOutcome(strategy => {
       val strategyOutcome =
         strategy.onMainStep(
@@ -174,7 +176,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
     })
   }
 
-  override protected def printSnapshot(): Unit = {
+  private def printSnapshot(): Unit = {
     strategy.foreach(strategy => {
       val pathKind =
         if (strategy.tourEdges.size == graph.vertexes.size)
@@ -207,7 +209,9 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
     })
   }
 
-  override protected def printSolution(): Unit = {
+  override protected def onSuccess(): Unit = {
+    super.onSuccess()
+
     printSnapshot()
   }
 

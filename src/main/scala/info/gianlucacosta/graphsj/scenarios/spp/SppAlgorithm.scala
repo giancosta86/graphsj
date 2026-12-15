@@ -40,9 +40,6 @@ class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
   private var fringe: List[V] =
     Nil
 
-  private var nextPathVertex: Option[V] =
-    None
-
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new SppRuntimeVertex(this)
 
@@ -75,19 +72,21 @@ class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
         GoOn()
       })
 
-  override protected def printLegend(): Unit = {
-    console.writeln("Vbar", "Vertex added to the shortest path in the current step")
-  }
-
   override protected def onMainStep(): Outcome = {
+    printStepBeginning()
+
+    printSnapshot()
+
     val (nextPathVertex, nextPathLength) =
       fringe.map(vertex =>
         vertex -> _pathLengthByVertex(vertex)
       )
         .minBy(_._2)
 
-    this.nextPathVertex =
-      Some(nextPathVertex)
+    console.writeln(
+      "Next path vertex",
+      nextPathVertex.name
+    )
 
     pathVertexes :+=
       nextPathVertex
@@ -120,31 +119,16 @@ class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
       GoOn()
   }
 
-  override protected def printSnapshot(): Unit = {
-    printPathData()
-
-    super.printSnapshot()
-  }
-
-  override protected def printAfterMainStep(): Unit = {
-    nextPathVertex.foreach(nextPathVertex => {
-      console.writeln(
-        "Vbar",
-        nextPathVertex.name
-      )
-    })
-
-    super.printAfterMainStep()
-  }
-
-  private def printPathData(): Unit = {
+  private def printSnapshot(): Unit = {
     console.writeln("Path vertexes", pathVertexes.map(_.name))
     console.writeln("Path edges", pathArcs.toAnchorStrings(graph))
     console.writeln("Path length", pathArcs.totalWeight)
   }
 
-  override protected def printSolution(): Unit = {
-    printPathData()
+  override protected def onSuccess(): Unit = {
+    super.onSuccess()
+
+    printSnapshot()
   }
 
   override def hasInPartialSolution(vertex: V): Boolean =
