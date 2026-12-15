@@ -162,6 +162,4 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
 
   override def hasInPartialSolution(link: L): Boolean =
     treeEdges.contains(link)
-
-  override def hasInSolution(link: L): Boolean = super.hasInSolution(link)
 }

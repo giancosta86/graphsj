@@ -341,10 +341,4 @@ class HamiltonAlgorithm(verbose: Boolean)
 
   override def hasInPartialSolution(link: HamiltonRuntimeArc): Boolean =
     reversedCircuitArcs.contains(link)
-
-  override def hasInSolution(vertex: HamiltonRuntimeVertex): Boolean =
-    true
-
-  override def hasInSolution(link: HamiltonRuntimeArc): Boolean =
-    reversedCircuitArcs.contains(link)
 }
