@@ -98,8 +98,6 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
   }
 
   override protected def handleMainStep(): Outcome = {
-    printStepBeginning()
-
     strategy.mapToOutcome(strategy => {
       val strategyOutcome =
         strategy.onMainStep(
@@ -122,8 +120,13 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
         )
 
         tryToRunTwoOptPostProcessing()
-      } else
+      } else {
+        printStepEnd()
+
+        printSnapshot()
+
         strategyOutcome
+      }
     })
   }
 
@@ -186,7 +189,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
 
       console.writeln(
         s"${pathKind} vertexes",
-        strategy.tourVertexes
+        strategy.tourVertexes.map(_.name)
       )
 
       console.writeln()
