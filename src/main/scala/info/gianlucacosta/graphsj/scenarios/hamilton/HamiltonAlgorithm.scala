@@ -148,7 +148,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       var currentFringe: Set[V] =
         fringeByVertex(currentVertex)
 
-      console.writeln("Current fringe before the pruning", currentFringe.sortedNames)
+      console.writeln("Current fringe before pruning", currentFringe.sortedNames)
 
       console.writeln()
 
@@ -190,7 +190,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       fringeByVertex +=
         currentVertex -> currentFringe
 
-      console.writeln("Current fringe after the pruning", currentFringe.sortedNames)
+      console.writeln("Current fringe after pruning", currentFringe.sortedNames)
       console.writeln()
     })
   }
@@ -317,7 +317,7 @@ class HamiltonAlgorithm(verbose: Boolean)
   private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
     console.writeEmphasized("Applying forward-step pruning rules")
 
-    console.writeSubHeader("Before the pruning")
+    console.writeSubHeader("Before pruning")
 
     printFringeByVertex()
 
@@ -343,7 +343,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       }
 
     console.writeln()
-    console.writeSubHeader("After the pruning")
+    console.writeSubHeader("After pruning")
 
     printFringeByVertex()
 
