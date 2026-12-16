@@ -73,20 +73,18 @@ class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
       })
 
   override protected def handleMainStep(): Outcome = {
-    printStepBeginning()
-
-    printSnapshot()
-
     val (nextPathVertex, nextPathLength) =
       fringe.map(vertex =>
         vertex -> _pathLengthByVertex(vertex)
       )
         .minBy(_._2)
 
+    console.writeln()
     console.writeln(
       "Next path vertex",
       nextPathVertex.name
     )
+    console.writeln()
 
     pathVertexes :+=
       nextPathVertex
@@ -115,14 +113,31 @@ class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
 
     if (fringe.isEmpty)
       Succeed()
-    else
+    else {
+      printStepEnd()
+
+      console.writeln(
+        "Fringe",
+        fringe.map(_.name)
+      )
+
+      console.writeln()
+
+      printSnapshot()
+
+      if (verbose) {
+        printVertexLabels()
+      }
+
       GoOn()
+    }
   }
 
   private def printSnapshot(): Unit = {
+    console.writeln()
     console.writeln("Path vertexes", pathVertexes.map(_.name))
+    console.writeln()
     console.writeln("Path edges", pathArcs.toAnchorStrings(graph))
-    console.writeln("Path length", pathArcs.totalWeight)
   }
 
   override protected def onSuccess(): Unit = {

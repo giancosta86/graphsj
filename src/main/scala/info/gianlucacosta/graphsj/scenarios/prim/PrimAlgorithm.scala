@@ -92,6 +92,13 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
         }
         .minBy(_._2.weight)
 
+    console.writeln()
+    console.writeln(
+      "Next tree vertex",
+      nextTreeVertex.name
+    )
+    console.writeln()
+
     treeVertexes +=
       nextTreeVertex
 

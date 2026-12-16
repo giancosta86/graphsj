@@ -17,7 +17,7 @@ class SppRuntimeVertex(algorithm: SppAlgorithm)
             .map(_.name)
             .getOrElse("ø")
 
-        s"${name} [${closestPathVertexName};${pathLength.toSmartString}]"
+        s"${name}\n[${closestPathVertexName};${pathLength.toSmartString}]"
       })
       .getOrElse(name)
   }
