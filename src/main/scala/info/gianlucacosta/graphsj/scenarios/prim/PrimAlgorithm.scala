@@ -76,12 +76,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
         GoOn()
       })
 
-
   override protected def handleMainStep(): Outcome = {
-    printStepBeginning()
-
-    printSnapshot()
-
     val (nextTreeVertex, nextTreeEdge) =
       fringe
         .map(vertex => {
@@ -122,6 +117,21 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
     if (fringe.isEmpty) {
       Succeed()
     } else {
+      printStepEnd()
+
+      console.writeln(
+        "Fringe",
+        fringe.map(_.name)
+      )
+
+      console.writeln()
+
+      printSnapshot()
+
+      if (verbose) {
+        printVertexLabels()
+      }
+
       GoOn()
     }
   }
@@ -132,10 +142,14 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
       treeVertexes.sortedNames
     )
 
+    console.writeln()
+
     console.writeln(
       "Tree edges",
       treeEdges.toAnchorStrings(graph)
     )
+
+    console.writeln()
 
     console.writeln(
       "Tree weight",
@@ -146,15 +160,7 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
   override protected def onSuccess(): Unit = {
     super.onSuccess()
 
-    console.writeln(
-      "Tree edges",
-      treeEdges.toAnchorStrings(graph)
-    )
-
-    console.writeln()
-
-    //TODO! Remove every ";" from the code!
-
+    printSnapshot()
   }
 
   override def hasInPartialSolution(vertex: V): Boolean =

@@ -12,7 +12,7 @@ class PrimRuntimeVertex(algorithm: PrimAlgorithm)
         val minDistanceFromTree =
           algorithm.minDistanceFromTreeByVertex(this)
 
-        s"${name} [${closestTreeVertex.name};${minDistanceFromTree.toSmartString}]"
+        s"${name}\n[${closestTreeVertex.name};${minDistanceFromTree.toSmartString}]"
       })
       .getOrElse(name)
   }

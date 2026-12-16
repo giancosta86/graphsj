@@ -98,7 +98,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
               graph.downcast
 
             console.writeln()
-            console.writeHeader("Step " + stepIndex);
+            console.writeHeader("Step " + stepIndex)
 
             handleMainStep()
         }
@@ -208,16 +208,23 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   }
 
   protected def printVertexLabels(): Unit = {
-    _console.writeln("Vertex labels:")
-    _console.writeln()
+    console.writeln()
+    console.writeln("Vertex labels:")
+    console.writeln()
 
-    _graph
+    graph
       .vertexes
       .toList
       .sortBy(_.name)
       .foreach(vertex => {
-        _console.writeln(s"* ${vertex.name} --> ${vertex.label}")
+        console.writeln(s"* ${vertex.name} --> ${vertex.label.replace('\n', ' ')}")
       })
+
+    console.writeln()
+  }
+
+  protected def printInitEnd(): Unit = {
+    console.writeSubHeader("At the end of the initialization")
   }
 
   protected def printStepBeginning(): Unit = {
