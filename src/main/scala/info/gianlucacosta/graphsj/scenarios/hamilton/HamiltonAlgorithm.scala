@@ -126,13 +126,11 @@ class HamiltonAlgorithm(verbose: Boolean)
             this.shouldApplyPruningRules =
               shouldApplyPruningRules
 
-            if (shouldApplyPruningRules) {
-              applyCurrentFringePruningRules()
-            }
-
             printCurrentVertex()
 
-            if (!shouldApplyPruningRules) {
+            if (shouldApplyPruningRules) {
+              applyCurrentFringePruningRules()
+            } else {
               console.writeln()
               printFringeByVertex()
             }
@@ -152,19 +150,19 @@ class HamiltonAlgorithm(verbose: Boolean)
 
       console.writeln()
 
-      val fringeVertexesWithOnePredecessor =
+      val fringeVertexesWithCurrentVertexAsUniquePredecessor =
         currentFringe
           .filter(
             predecessorsByVertex(_).size == 1
           )
 
-      fringeVertexesWithOnePredecessor.size match {
+      fringeVertexesWithCurrentVertexAsUniquePredecessor.size match {
         case 0 =>
           //Just do nothing
 
         case 1 =>
           val singleVertex =
-            fringeVertexesWithOnePredecessor.head
+            fringeVertexesWithCurrentVertexAsUniquePredecessor.head
 
           currentFringe =
             Set(singleVertex)
@@ -177,14 +175,14 @@ class HamiltonAlgorithm(verbose: Boolean)
       currentFringe =
         currentFringe
           .filter(fringeVertex => {
-            val isSingleSuccessorOfNonCurrentVertex =
-              (predecessorsByVertex(fringeVertex) - currentVertex)
+            val isSingleSuccessorOfNonCircuitVertex =
+              (predecessorsByVertex(fringeVertex) -- reversedCircuitVertexes)
                 .exists(
                   predecessor =>
                     successorsByVertex(predecessor).size == 1
                 )
 
-            !isSingleSuccessorOfNonCurrentVertex
+            !isSingleSuccessorOfNonCircuitVertex
           })
 
       fringeByVertex +=
