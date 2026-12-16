@@ -33,7 +33,7 @@ class TwoApprox extends TspStrategy {
   private var beforeMainSteps: Boolean =
     true
 
-  override def onInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
     this.startVertex =
       startVertex
 
@@ -72,7 +72,7 @@ class TwoApprox extends TspStrategy {
     GoOn()
   }
 
-  override def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
+  override def handleMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     if (beforeMainSteps) {
       _tourEdges =
         Set()

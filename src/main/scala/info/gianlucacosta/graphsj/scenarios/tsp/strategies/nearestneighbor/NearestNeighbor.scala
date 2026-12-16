@@ -30,7 +30,7 @@ class NearestNeighbor extends TspStrategy {
   private var currentVertex: V =
     _
 
-  override def onInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
     neighborsByVertex =
       graph.neighborsByVertex
 
@@ -46,7 +46,7 @@ class NearestNeighbor extends TspStrategy {
     GoOn()
   }
 
-  override def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
+  override def handleMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     if (reversedTourVertexes.size == graph.vertexes.size) {
       val closingEdge =
         graph.getMinLinkBetween(currentVertex, startVertex)

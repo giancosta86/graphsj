@@ -77,7 +77,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
                 Some(strategy)
 
               strategy
-                .onInit(
+                .handleInit(
                   graph=
                     actualGraph,
                   console =
@@ -104,7 +104,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
   override protected def handleMainStep(): Outcome = {
     strategy.mapToOutcome(strategy => {
       val strategyOutcome =
-        strategy.onMainStep(
+        strategy.handleMainStep(
           stepIndex =
             stepIndex,
           graph =
@@ -184,7 +184,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
             strategy.tourEdges
         )
 
-      twoOpt.onInit(
+      twoOpt.handleInit(
         graph =
           graph,
         console =

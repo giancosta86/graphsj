@@ -13,9 +13,9 @@ trait TspStrategy {
   final type G =
     Graph[V, L]
 
-  def onInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome
+  def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome
 
-  def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome
+  def handleMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome
 
   def onSuccess(stepIndex: Int, graph: G, console: OutputConsole): Unit = {}
 

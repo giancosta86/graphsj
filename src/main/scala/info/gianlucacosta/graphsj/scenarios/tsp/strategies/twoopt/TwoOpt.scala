@@ -33,7 +33,7 @@ class TwoOpt(
     )
   }
 
-  override def onInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
     if (_tourVertexes.isEmpty) {
       require(_tourEdges.isEmpty)
 
@@ -82,7 +82,7 @@ class TwoOpt(
     GoOn()
   }
 
-  override def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
+  override def handleMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     improved =
       false
 

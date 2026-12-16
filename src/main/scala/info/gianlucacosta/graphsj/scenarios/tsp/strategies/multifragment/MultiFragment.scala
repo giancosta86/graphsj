@@ -29,7 +29,7 @@ class MultiFragment extends TspStrategy {
   private var currentEdgeIndex: Int =
     0
 
-  override def onInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
     _tourVertexes =
       List(startVertex)
 
@@ -53,7 +53,7 @@ class MultiFragment extends TspStrategy {
     GoOn()
   }
 
-  override def onMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
+  override def handleMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     while (currentEdgeIndex < sortedEdges.size) {
       val currentEdge =
         sortedEdges(currentEdgeIndex)
