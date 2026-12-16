@@ -87,6 +87,10 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
                   )
             }
 
+            if (strategyInitOutcome.canProceed) {
+              printSnapshot()
+            }
+
             if (strategyInitOutcome.graph.nonEmpty)
               strategyInitOutcome
             else
