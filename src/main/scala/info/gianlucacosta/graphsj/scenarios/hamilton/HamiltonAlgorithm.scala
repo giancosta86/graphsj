@@ -130,6 +130,13 @@ class HamiltonAlgorithm(verbose: Boolean)
               applyCurrentFringePruningRules()
             }
 
+            printCurrentVertex()
+
+            if (!shouldApplyPruningRules) {
+              console.writeln()
+              printFringeByVertex()
+            }
+
             GoOn()
           })
       })
@@ -335,6 +342,7 @@ class HamiltonAlgorithm(verbose: Boolean)
             (vertexFringe -- fringeVertexesToRemoveByVertex(vertex))
       }
 
+    console.writeln()
     console.writeSubHeader("After the pruning")
 
     printFringeByVertex()
