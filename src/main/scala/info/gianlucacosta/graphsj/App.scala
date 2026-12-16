@@ -76,7 +76,7 @@ class App extends AppBase(AppInfo) {
     }
 
     Platform.runLater {
-      //TODO! primaryStage.setMaximized(true)
+      primaryStage.setMaximized(true)
 
       primaryStage.setScene(scene)
     }
