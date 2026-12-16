@@ -136,8 +136,14 @@ class HamiltonAlgorithm(verbose: Boolean)
 
   private def applyCurrentFringePruningRules(): Unit = {
     currentVertex.foreach(currentVertex => {
+      console.writeEmphasized("Applying current-fringe pruning rules")
+
       var currentFringe: Set[V] =
         fringeByVertex(currentVertex)
+
+      console.writeln("Current fringe before the pruning", currentFringe.sortedNames)
+
+      console.writeln()
 
       val fringeVertexesWithOnePredecessor =
         currentFringe
@@ -176,19 +182,28 @@ class HamiltonAlgorithm(verbose: Boolean)
 
       fringeByVertex +=
         currentVertex -> currentFringe
+
+      console.writeln("Current fringe after the pruning", currentFringe.sortedNames)
+      console.writeln()
     })
   }
 
-  private def printSnapshot(): Unit = {
+  private def printCircuitVertexes(): Unit = {
+    val description =
+      if (reversedCircuitVertexes.size == graph.vertexes.size + 1)
+        "Hamiltonian circuit"
+      else
+        "Current path"
+
     console.writeln(
-      "Circuit vertexes",
+      description,
       reversedCircuitVertexes
         .reverse
         .map(_.name)
     )
+  }
 
-    console.writeln()
-
+  private def printFringeByVertex(): Unit = {
     console.writeln("FRINGE BY VERTEX:")
     console.writeln()
 
@@ -244,6 +259,12 @@ class HamiltonAlgorithm(verbose: Boolean)
               )
             }
 
+            printCurrentVertex()
+            console.writeln()
+            printFringeByVertex()
+            console.writeln()
+            printCircuitVertexes()
+
             GoOn()
 
           case Nil =>
@@ -277,7 +298,22 @@ class HamiltonAlgorithm(verbose: Boolean)
     }
   }
 
+  private def printCurrentVertex(): Unit = {
+    var currentVertexName =
+      currentVertex
+        .map(_.name)
+        .getOrElse("ø")
+
+    console.writeln("Current vertex", currentVertexName)
+  }
+
   private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
+    console.writeEmphasized("Applying forward-step pruning rules")
+
+    console.writeSubHeader("Before the pruning")
+
+    printFringeByVertex()
+
     val fringeVertexesToRemoveByVertex: Map[V, Set[V]] =
       fringeByVertex.map {
         case (vertex, vertexFringe) =>
@@ -298,13 +334,16 @@ class HamiltonAlgorithm(verbose: Boolean)
           vertex ->
             (vertexFringe -- fringeVertexesToRemoveByVertex(vertex))
       }
+
+    console.writeSubHeader("After the pruning")
+
+    printFringeByVertex()
+
+    console.writeln()
   }
 
   private def backtrack(): Unit = {
-    console.writeln()
-
-    console.writeln("Backtracking...")
-    console.writeln()
+    console.writeEmphasized("Backtracking")
 
     reversedCircuitVertexes =
       reversedCircuitVertexes.tail
@@ -326,18 +365,18 @@ class HamiltonAlgorithm(verbose: Boolean)
               (vertexFringe ++ fringeVertexesToRestoreByVertex(vertex))
         }
     }
-  }
 
+    printCurrentVertex()
+
+    console.writeln()
+
+    printFringeByVertex()
+  }
 
   override protected def onSuccess(): Unit = {
     super.onSuccess()
 
-    console.writeln(
-      "Vertexes in the Hamiltonian circuit",
-      reversedCircuitVertexes
-        .reverse
-        .map(_.name)
-    )
+    printCircuitVertexes()
   }
 
   override def hasInPartialSolution(vertex: HamiltonRuntimeVertex): Boolean =
