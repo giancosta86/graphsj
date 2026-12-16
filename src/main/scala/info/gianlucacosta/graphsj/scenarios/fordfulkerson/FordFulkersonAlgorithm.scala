@@ -61,9 +61,6 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   private var augmentingPathVertexes: Set[V] =
     Set()
 
-  private var absoluteFlowDelta: Weight =
-    _
-
   private var flowDeltaByArc: Map[L, Weight] =
     Map()
 
@@ -102,21 +99,16 @@ class FordFulkersonAlgorithm(verbose: Boolean)
   }
 
   override protected def handleMainStep(): Outcome = {
-    val result =
-      stepIndex % 3 match {
-        case 1 =>
-          updateLabels()
+    stepIndex % 3 match {
+      case 1 =>
+        updateLabels()
 
-        case 2 =>
-          findAugmentingPaths()
+      case 2 =>
+        findAugmentingPaths()
 
-        case 0 =>
-          updateFlow()
-      }
-
-    printAfterMainStep()
-
-    result
+      case 0 =>
+        updateFlow()
+    }
   }
 
   private def updateLabels(): Outcome = {
@@ -201,14 +193,20 @@ class FordFulkersonAlgorithm(verbose: Boolean)
         getUpdatedFringe
     }
 
-    if (isTagged(stopVertex))
+    if (isTagged(stopVertex)) {
+      console.writeln("The vertex labels have been updated.")
+
+      if (verbose) {
+        printVertexLabels()
+      }
+
       GoOn()
-    else
+    } else
       Succeed()
   }
 
   private def findAugmentingPaths(): Outcome = {
-    absoluteFlowDelta =
+    val absoluteFlowDelta =
       tagsByVertex(stopVertex).delta
 
     var currentVertex =
@@ -254,6 +252,25 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     augmentingPathVertexes +=
       startVertex
 
+    console.writeln(
+      "Absolute flow delta",
+      absoluteFlowDelta
+    )
+
+    console.writeln()
+
+    console.writeln(
+      "Augmenting path vertexes",
+      augmentingPathVertexes.sortedNames
+    )
+
+    console.writeln()
+
+    console.writeln(
+      "Augmenting path arcs",
+      augmentingPathArcs.toAnchorStrings(graph)
+    )
+
     GoOn()
   }
 
@@ -271,37 +288,9 @@ class FordFulkersonAlgorithm(verbose: Boolean)
     val updatedGraph =
       graph.updateLinks(updatedLinks:_*)
 
+    console.writeln("The flows of the arcs in the augmenting path have been updated.")
+
     GoOn(updatedGraph)
-  }
-
-  private def printAfterMainStep(): Unit = {
-    stepIndex % 3 match {
-      case 1 =>
-        console.writeln("The vertex labels have been updated.")
-
-      case 2 =>
-        console.writeln(
-          "Absolute flow delta",
-          absoluteFlowDelta
-        )
-
-        console.writeln()
-
-        console.writeln(
-          "Augmenting path vertexes",
-          augmentingPathVertexes.sortedNames
-        )
-
-        console.writeln()
-
-        console.writeln(
-          "Augmenting path arcs",
-          augmentingPathArcs.toAnchorStrings(graph)
-        )
-
-      case 0 =>
-        console.writeln("The flows of the arcs in the augmenting path have been updated.")
-    }
   }
 
   override protected def onSuccess(): Unit = {
@@ -326,7 +315,6 @@ class FordFulkersonAlgorithm(verbose: Boolean)
 
     console.writeln("Max flow", maxFlow)
   }
-
 
   override def hasInPartialSolution(vertex: V): Boolean =
     augmentingPathVertexes.contains(vertex)

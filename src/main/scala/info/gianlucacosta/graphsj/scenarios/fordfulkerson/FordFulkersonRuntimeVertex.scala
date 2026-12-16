@@ -14,12 +14,14 @@ class FordFulkersonRuntimeVertex(algorithm: FordFulkersonAlgorithm)
     algorithm
       .getTag(this)
       .foreach(tag => {
-        labelBuilder.append(tag)
-      })
+        labelBuilder.append("\n")
 
-    if (algorithm.isExplored(this)) {
-      labelBuilder.append("*")
-    }
+        labelBuilder.append(tag)
+
+        if (algorithm.isExplored(this)) {
+          labelBuilder.append("*")
+        }
+      })
 
     labelBuilder.toString()
   }
