@@ -178,7 +178,7 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   }
 
   protected def onSuccess(): Unit = {
-    console.writeHeader("SOLUTION")
+    console.writeSubHeader("SOLUTION")
   }
 
   protected def onFailure(): Unit = {
