@@ -16,7 +16,7 @@ class CpmRuntimeVertex(algorithm: CpmAlgorithm)
             val formattedMaxTime =
               maxTime.toSmartString
 
-            s"${name} [${formattedMinTime};${formattedMaxTime}]"
+            s"${name}\n[${formattedMinTime};${formattedMaxTime}]"
           })
           .getOrElse(
             s"${name} [${formattedMinTime}]"

@@ -11,5 +11,5 @@ case class Activity(
   require(duration > 0)
 
   override def toString: String =
-    s"${name}, ${duration.toSmartString}"
+    s"${name}: ${duration.toSmartString}"
 }

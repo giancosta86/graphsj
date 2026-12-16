@@ -107,10 +107,20 @@ class CpmAlgorithm(verbose: Boolean)
     stepIndex match {
       case 1 =>
         computeMinTimes()
+
+        printStepEnd()
+
+        printVertexLabels()
+
         GoOn()
 
       case 2 =>
         computeMaxTimes()
+
+        printStepEnd()
+
+        printVertexLabels()
+
         Succeed()
     }
 
@@ -119,7 +129,10 @@ class CpmAlgorithm(verbose: Boolean)
       sortedVertexes
         .drop(1)
         .foldLeft(
-          Map[V, Weight](sortedVertexes.head -> 0)
+          Map[V, Weight](
+            sortedVertexes.head ->
+              0
+          )
         )((cumulatedMap, currentVertex) => {
           val tMin: Weight =
             graph
@@ -168,7 +181,9 @@ class CpmAlgorithm(verbose: Boolean)
     activityLinks
       .foreach(activityLink => {
         val (source, target) =
-          graph.getAnchorPair(activityLink).get
+          graph
+            .getAnchorPair(activityLink)
+            .get
 
         val activityStats =
           ActivityStats(
@@ -183,13 +198,13 @@ class CpmAlgorithm(verbose: Boolean)
       })
 
     console.writeHeader("Activity Table")
-    console.writeln()
 
     val sortedActivitiesAndStats =
       activityLinks
         .toList
         .map(link =>
-          link.activity.get -> activityStatsByLink(link)
+          link.activity.get ->
+            activityStatsByLink(link)
         )
         .sortBy(_._1.name)
 

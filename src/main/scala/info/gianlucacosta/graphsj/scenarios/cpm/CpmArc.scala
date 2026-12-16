@@ -6,10 +6,10 @@ import info.gianlucacosta.eighthbridge.fx.facets.HasOptionalCustomLabelCenterSet
 
 trait CpmArc
   extends VisualArc
-  with HasOptionalActivitySettable
   with HasLabel
   with HasOptionalCustomLabelCenterSettable
   with HasStyleClasses
+  with HasOptionalActivitySettable
 {
   override def styleClasses: Set[String] =
     if (activity.isEmpty)

@@ -30,6 +30,7 @@ class CpmDesignController
     val cpmArc =
       link.asInstanceOf[CpmDesignArc]
 
+    //TODO! Enhance this, by using a require and a loop? In this case, move the check for exceptions up the controller, then rename the method as doEditLink() and update the other editing controllers accordingly. The same for vertexes.
     askForActivity(cpmArc.activity)
       .foreach(updatedActivity => {
         val updatedArc =
@@ -47,9 +48,9 @@ class CpmDesignController
       })
   }
 
-  private def askForActivity(initialActivity: Option[Activity]): Option[Option[Activity]] = {
+  private def askForActivity(currentActivity: Option[Activity]): Option[Option[Activity]] = {
     val (initialName, initialDuration): (String, Weight) =
-      initialActivity
+      currentActivity
         .map(activity =>
           activity.name -> activity.duration
         )
@@ -87,7 +88,7 @@ class CpmDesignController
       header =
         EditLink.Header,
       message =
-        "Activity name (or empty):",
+        "Activity name (or empty to delete):",
       initialValue =
         initialName
     )
@@ -97,7 +98,7 @@ class CpmDesignController
       header =
         EditLink.Header,
       message =
-        "Activity duration:",
+        "Activity duration (<= 0 to delete):",
       initialValue =
         initialDuration
     )
