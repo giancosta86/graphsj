@@ -123,11 +123,26 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
             console
         )
 
-        tryToRunTwoOptPostProcessing()
-      } else {
-        printStepEnd()
+        val startTwoOptOutcome =
+          tryToRunTwoOptPostProcessing()
 
-        printSnapshot()
+        if (startTwoOptOutcome.isInstanceOf[GoOn[V, L]]) {
+          printStepEnd()
+
+          printSnapshot()
+
+          console.writeln()
+        }
+
+        startTwoOptOutcome
+      } else {
+        if (strategyOutcome.canProceed) {
+          printStepEnd()
+
+          printSnapshot()
+
+          console.writeln()
+        }
 
         strategyOutcome
       }
