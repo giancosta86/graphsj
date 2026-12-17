@@ -30,6 +30,9 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var successorsByVertex: Map[V, Set[V]] =
     Map()
 
+  private var exploredVertexesByVertex: Map[V, Set[V]] =
+    Map()
+
   private var reversedCircuitVertexes: List[V] =
     Nil
 
@@ -40,11 +43,11 @@ class HamiltonAlgorithm(verbose: Boolean)
     reversedCircuitVertexes
       .headOption
 
+  private var shouldApplyPruningRules: Boolean =
+    false
+
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
-
-  private val fringeVertexesToRestore: mutable.Stack[Map[V, Set[V]]] =
-    mutable.Stack[Map[V, Set[V]]]()
 
   def isDiscarded(vertex: V): Boolean = {
     if (reversedCircuitVertexes.contains(vertex) || fringeByVertex.isEmpty)
@@ -69,9 +72,6 @@ class HamiltonAlgorithm(verbose: Boolean)
         .contains(target)
     }
   }
-
-  private var shouldApplyPruningRules: Boolean =
-    false
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
     new HamiltonRuntimeVertex(this)
@@ -105,16 +105,14 @@ class HamiltonAlgorithm(verbose: Boolean)
         successorsByVertex =
           graph.successorsByVertex
 
+        exploredVertexesByVertex =
+          graph
+            .vertexes
+            .map(_ -> Set[V]())
+            .toMap
+
         reversedCircuitVertexes =
           List(startVertex)
-
-        fringeByVertex =
-          successorsByVertex
-            .map {
-              case (vertex, successors) =>
-                vertex ->
-                  (successors - startVertex)
-            }
 
         InputDialogs.askYesNoCancel(
           header =
@@ -126,71 +124,81 @@ class HamiltonAlgorithm(verbose: Boolean)
             this.shouldApplyPruningRules =
               shouldApplyPruningRules
 
+            updateFringeByVertex()
+
             printCurrentVertex()
 
-            if (shouldApplyPruningRules) {
-              applyCurrentFringePruningRules()
-            } else {
-              console.writeln()
-              printFringeByVertex()
-            }
+            console.writeln()
+
+            printFringeByVertex()
 
             GoOn()
           })
       })
 
-  private def applyCurrentFringePruningRules(): Unit = {
-    currentVertex.foreach(currentVertex => {
-      console.writeEmphasized("Applying current-fringe pruning rules")
+  private def updateFringeByVertex(): Unit = {
+    fringeByVertex =
+      successorsByVertex.map {
+        case (vertex, successors) =>
+          val exploredVertexes =
+            exploredVertexesByVertex(vertex)
 
-      var currentFringe: Set[V] =
-        fringeByVertex(currentVertex)
+          val baseFringe: Set[V] =
+            successors --
+              reversedCircuitVertexes --
+              exploredVertexes
 
-      console.writeln("Current fringe before pruning", currentFringe.sortedNames)
+          val actualFringe =
+            if (shouldApplyPruningRules)
+              pruneFringe(vertex, baseFringe)
+            else {
+              baseFringe
+            }
 
-      console.writeln()
-
-      val fringeVertexesWithCurrentVertexAsUniquePredecessor =
-        currentFringe
-          .filter(
-            predecessorsByVertex(_).size == 1
-          )
-
-      fringeVertexesWithCurrentVertexAsUniquePredecessor.size match {
-        case 0 =>
-          //Just do nothing
-
-        case 1 =>
-          val singleVertex =
-            fringeVertexesWithCurrentVertexAsUniquePredecessor.head
-
-          currentFringe =
-            Set(singleVertex)
-
-        case _ =>
-          currentFringe =
-            Set()
+          vertex -> actualFringe
       }
+  }
 
-      currentFringe =
-        currentFringe
-          .filter(fringeVertex => {
-            val isSingleSuccessorOfNonCircuitVertex =
-              (predecessorsByVertex(fringeVertex) -- reversedCircuitVertexes)
-                .exists(
-                  predecessor =>
-                    successorsByVertex(predecessor).size == 1
-                )
+  private def pruneFringe(vertex: V, fringe: Set[V]): Set[V] = {
+    var result =
+      fringe
 
-            !isSingleSuccessorOfNonCircuitVertex
-          })
+    val fringeVertexesWithUniquePredecessor =
+      result
+        .filter(
+          predecessorsByVertex(_).size == 1
+        )
 
-      fringeByVertex +=
-        currentVertex -> currentFringe
+    fringeVertexesWithUniquePredecessor.size match {
+      case 0 =>
+        //Just do nothing
 
-      console.writeln("Current fringe after pruning", currentFringe.sortedNames)
-      console.writeln()
-    })
+      case 1 =>
+        val singleVertex =
+          fringeVertexesWithUniquePredecessor.head
+
+        result =
+          Set(singleVertex)
+
+      case _ =>
+        result =
+          Set()
+    }
+
+    result =
+      result
+        .filter(fringeVertex => {
+          val freePredecessors =
+            predecessorsByVertex(fringeVertex) - vertex -- reversedCircuitVertexes
+
+          !freePredecessors
+              .exists(
+                freePredecessor =>
+                  (successorsByVertex(freePredecessor) -- reversedCircuitVertexes - vertex).size <= 1
+              )
+        })
+
+    result
   }
 
   private def printCircuitVertexes(): Unit = {
@@ -234,10 +242,6 @@ class HamiltonAlgorithm(verbose: Boolean)
 
         currentFringe match {
           case nextVertex :: _ =>
-            fringeByVertex +=
-              currentVertex ->
-                (fringeByVertex(currentVertex) - nextVertex)
-
             val linkToAdd =
               graph
                 .getLinksBetween(currentVertex, nextVertex)
@@ -249,21 +253,16 @@ class HamiltonAlgorithm(verbose: Boolean)
             reversedCircuitArcs =
               linkToAdd :: reversedCircuitArcs
 
-            fringeByVertex +=
-              nextVertex ->
-                (successorsByVertex(nextVertex) -- reversedCircuitVertexes)
+            exploredVertexesByVertex +=
+              currentVertex ->
+                (exploredVertexesByVertex(currentVertex) + nextVertex)
 
-            if (shouldApplyPruningRules) {
-              applyCurrentFringePruningRules()
+            exploredVertexesByVertex +=
+              nextVertex -> Set()
 
-              applyForwardStepPruningRules(
-                currentVertex =
-                  currentVertex,
-                nextVertex =
-                  nextVertex
-              )
-            }
+            updateFringeByVertex()
 
+            printStepEnd()
             printCurrentVertex()
             console.writeln()
             printFringeByVertex()
@@ -303,50 +302,14 @@ class HamiltonAlgorithm(verbose: Boolean)
     }
   }
 
-  private def printCurrentVertex(): Unit = {
-    var currentVertexName =
-      currentVertex
-        .map(_.name)
-        .getOrElse("ø")
-
-    console.writeln("Current vertex", currentVertexName)
-  }
-
-  private def applyForwardStepPruningRules(currentVertex: V, nextVertex: V): Unit = {
-    console.writeEmphasized("Applying forward-step pruning rules")
-
-    console.writeSubHeader("Before pruning")
-
-    printFringeByVertex()
-
-    val fringeVertexesToRemoveByVertex: Map[V, Set[V]] =
-      fringeByVertex.map {
-        case (vertex, vertexFringe) =>
-          vertex ->
-            (
-              if (vertex == currentVertex)
-                vertexFringe - nextVertex
-              else
-                Set(currentVertex)
-            )
-      }
-
-    fringeVertexesToRestore.push(fringeVertexesToRemoveByVertex)
-
-    fringeByVertex =
-      fringeByVertex.map {
-        case (vertex, vertexFringe) =>
-          vertex ->
-            (vertexFringe -- fringeVertexesToRemoveByVertex(vertex))
-      }
-
-    console.writeln()
-    console.writeSubHeader("After pruning")
-
-    printFringeByVertex()
-
-    console.writeln()
-  }
+  private def printCurrentVertex(): Unit =
+    currentVertex
+      .map(name =>
+        console.writeln("Current vertex", name)
+      )
+      .getOrElse(
+        console.writeln("(no current vertex)")
+      )
 
   private def backtrack(): Unit = {
     console.writeEmphasized("Backtracking")
@@ -360,17 +323,7 @@ class HamiltonAlgorithm(verbose: Boolean)
       else
         Nil
 
-    if (shouldApplyPruningRules) {
-      val fringeVertexesToRestoreByVertex =
-        fringeVertexesToRestore.pop()
-
-      fringeByVertex =
-        fringeByVertex.map {
-          case (vertex, vertexFringe) =>
-            vertex ->
-              (vertexFringe ++ fringeVertexesToRestoreByVertex(vertex))
-        }
-    }
+    updateFringeByVertex()
 
     printCurrentVertex()
 
