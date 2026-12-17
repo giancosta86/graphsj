@@ -140,7 +140,7 @@ class TwoOpt(
                   _tourVertexes.drop(l)
 
               console.writeln()
-              console.writeln(s"Replaced tour edges ${currentEdges.toAnchorStrings(graph).toSet.toSmartString} with ${potentialEdges.toAnchorStrings(graph).toSet.toSmartString}. Weight loss: ${weightLoss.toSmartString}")
+              console.writeln(s"Replaced tour edges ${currentEdges.toAnchorStrings(graph).toSmartString} with ${potentialEdges.toAnchorStrings(graph).toSmartString}. Weight loss: ${weightLoss.toSmartString}")
               console.writeln()
 
               improved =

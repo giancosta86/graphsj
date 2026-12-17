@@ -45,9 +45,8 @@ class TwoApprox extends TspStrategy {
         .getPrimSst(startVertex)
         .get
 
-    //TODO! Create two overloads for toAnchorStrings() - one for Seq, one for Set; then, simplify its downstream calls
     console.writeln()
-    console.writeln(s"Prim SST edges: ${treeEdges.toAnchorStrings(graph).toSet.toSmartString}")
+    console.writeln("Prim SST edges", treeEdges.toAnchorStrings(graph))
     console.writeln()
 
     fringeByVertex =
