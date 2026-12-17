@@ -44,19 +44,19 @@
  */
 
 .vertex.solution .label {
-    -fx-background-color: #abffb9;
+    -fx-background-color: #86fb9a;
 }
 
 .vertex.solution .ellipse {
-    -fx-fill: #abffb9;
+    -fx-fill: #86fb9a;
 }
 
 .link.solution .line {
-    -fx-stroke: #abffb9;
+    -fx-stroke: #86fb9a;
 }
 
 .link.solution .handle {
-    -fx-fill: #abffb9;
+    -fx-fill: #86fb9a;
 }
 
 
@@ -65,17 +65,17 @@
  */
 
 .vertex.solution:selected .label {
-    -fx-background-color: #4af63d;
+    -fx-background-color: #0bb100;
 }
 
 .vertex.solution:selected .ellipse {
-    -fx-fill: #4af63d;
+    -fx-fill: #0bb100;
 }
 
 .link.solution:selected .line {
-    -fx-stroke: #4af63d;
+    -fx-stroke: #0bb100;
 }
 
 .link.solution:selected .handle {
-    -fx-fill: #4af63d;
+    -fx-fill: #0bb100;
 }
