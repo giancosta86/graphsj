@@ -49,28 +49,35 @@ class HamiltonAlgorithm(verbose: Boolean)
   private var fringeByVertex: Map[V, Set[V]] =
     Map()
 
-  def isDiscarded(vertex: V): Boolean = {
+  def isActive(vertex: V): Boolean = {
     if (reversedCircuitVertexes.contains(vertex) || fringeByVertex.isEmpty)
-      false
+      true
     else
       currentVertex.exists(currentVertex =>
-        !fringeByVertex(currentVertex)
+        fringeByVertex(currentVertex)
           .contains(vertex)
       )
   }
 
-  def isDiscarded(arc: L): Boolean = {
+  def isActive(arc: L): Boolean = {
     if (reversedCircuitArcs.contains(arc) || fringeByVertex.isEmpty)
-      false
-    else {
-      val (source, target) =
-        graph.getAnchors(arc)
-          .get
-          .toPair
+      true
+    else
+      currentVertex.exists(currentVertex => {
+        val (source, target) =
+          graph.getAnchors(arc)
+            .get
+            .toPair
 
-      !fringeByVertex(source)
-        .contains(target)
-    }
+        source == currentVertex &&
+          (
+            fringeByVertex(currentVertex).contains(target) ||
+              (
+                target == startVertex &&
+                  reversedCircuitVertexes.size == graph.vertexes.size
+              )
+          )
+      })
   }
 
   override protected def createRuntimeVertex(designVertex: DesignV): V =
