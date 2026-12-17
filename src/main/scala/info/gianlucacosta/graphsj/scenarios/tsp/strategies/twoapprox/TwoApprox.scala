@@ -27,7 +27,7 @@ class TwoApprox extends TspStrategy {
   private var treeEdges: Set[L] =
     _
 
-  private var fringeByVertex: Map[V, Set[V]] =
+  private var fringeByVertex: Map[V, List[V]] =
     Map()
 
   private var beforeMainSteps: Boolean =
@@ -63,9 +63,13 @@ class TwoApprox extends TspStrategy {
           )
         })
         .groupBy(_._1)
-        .mapValues(
-          _
+        .mapValues(values =>
+          (
+            values
             .map(_._2) - startVertex
+          )
+            .toList
+            .sortBy(_.name)
         )
 
     GoOn()
@@ -91,7 +95,7 @@ class TwoApprox extends TspStrategy {
         fringeByVertex =
           fringeByVertex.map {
             case (vertex, fringe) =>
-              vertex -> (fringe - nextVertex)
+              vertex -> fringe.remove(nextVertex)
           }
 
         GoOn()
@@ -127,7 +131,7 @@ class TwoApprox extends TspStrategy {
         .iterator
         .flatMap(tourVertex =>
           fringeByVertex
-            .getOrElse(tourVertex, Set())
+            .getOrElse(tourVertex, Nil)
             .headOption
             .map(fringeVertex =>
               graph
