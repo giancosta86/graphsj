@@ -194,7 +194,7 @@ class HamiltonAlgorithm(verbose: Boolean)
           !freePredecessors
               .exists(
                 freePredecessor =>
-                  (successorsByVertex(freePredecessor) -- reversedCircuitVertexes - vertex).size <= 1
+                  (successorsByVertex(freePredecessor) - vertex).size <= 1
               )
         })
 
