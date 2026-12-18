@@ -9,7 +9,7 @@ object NearestNeighbor {
     "Nearest neighbor greedy algorithm (NN)"
 }
 
-class NearestNeighbor extends TspStrategy {
+class NearestNeighbor(startVertex: TspAlgorithm#V) extends TspStrategy(startVertex) {
   private var neighborsByVertex: Map[V, Set[V]] =
     Map()
 
@@ -24,21 +24,15 @@ class NearestNeighbor extends TspStrategy {
       .toList
       .sortBy(_.name)
 
-  private var startVertex: V =
-    _
-
   private var currentVertex: V =
     _
 
-  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+  override def handleInit(graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     neighborsByVertex =
       graph.neighborsByVertex
 
     reversedTourVertexes =
       List(startVertex)
-
-    this.startVertex =
-      startVertex
 
     currentVertex =
       startVertex

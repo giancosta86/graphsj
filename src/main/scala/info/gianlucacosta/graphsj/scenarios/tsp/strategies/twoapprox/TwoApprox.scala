@@ -10,10 +10,7 @@ object TwoApprox {
     "SST-based Two-Approx"
 }
 
-class TwoApprox extends TspStrategy {
-  private var startVertex : V =
-    _
-
+class TwoApprox(startVertex: TspAlgorithm#V) extends TspStrategy(startVertex) {
   private var reversedTourVertexes: List[V] =
     Nil
 
@@ -33,10 +30,7 @@ class TwoApprox extends TspStrategy {
   private var beforeMainSteps: Boolean =
     true
 
-  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
-    this.startVertex =
-      startVertex
-
+  override def handleInit(graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     reversedTourVertexes =
       List(startVertex)
 

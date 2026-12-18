@@ -70,7 +70,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
               startVertex
 
             val strategy =
-              strategyFactory.createStrategy()
+              strategyFactory.createStrategy(startVertex)
 
             val strategyInitOutcome = {
               this.strategy =
@@ -81,9 +81,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
                   graph=
                     actualGraph,
                   console =
-                    console,
-                  startVertex=
-                    startVertex
+                    console
                   )
             }
 
@@ -178,6 +176,8 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
     strategy.foreach(strategy => {
       val twoOpt =
         new TwoOpt(
+          startVertex =
+            startVertex,
           initialTourVertexes =
             strategy.tourVertexes,
           initialTourEdges =
@@ -188,9 +188,7 @@ class TspAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose)
         graph =
           graph,
         console =
-          console,
-        startVertex =
-          startVertex
+          console
       )
 
       this.strategy =

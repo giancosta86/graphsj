@@ -10,7 +10,7 @@ object MultiFragment {
     "Multi-fragment greedy algorithm (MF)"
 }
 
-class MultiFragment extends TspStrategy {
+class MultiFragment(startVertex: TspAlgorithm#V) extends TspStrategy(startVertex) {
   private type Fragment =
     Set[V]
 
@@ -29,7 +29,7 @@ class MultiFragment extends TspStrategy {
   private var currentEdgeIndex: Int =
     0
 
-  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+  override def handleInit(graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     _tourVertexes =
       List(startVertex)
 

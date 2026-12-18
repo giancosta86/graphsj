@@ -12,9 +12,10 @@ object TwoOpt {
 }
 
 class TwoOpt(
+              startVertex: TspAlgorithm#V,
               initialTourVertexes: List[TspRuntimeVertex],
               initialTourEdges: Set[TspRuntimeEdge]
-            ) extends TspStrategy {
+            ) extends TspStrategy(startVertex) {
   private var _tourVertexes: List[V] =
     initialTourVertexes
 
@@ -24,8 +25,10 @@ class TwoOpt(
   private var improved: Boolean =
     false
 
-  def this() = {
+  def this(startVertex: TspAlgorithm#V) = {
     this(
+      startVertex =
+        startVertex,
       initialTourVertexes =
         Nil,
       initialTourEdges =
@@ -33,7 +36,7 @@ class TwoOpt(
     )
   }
 
-  override def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome = {
+  override def handleInit(graph: G, console: OutputConsole): TspAlgorithm#Outcome = {
     if (_tourVertexes.isEmpty) {
       require(_tourEdges.isEmpty)
 

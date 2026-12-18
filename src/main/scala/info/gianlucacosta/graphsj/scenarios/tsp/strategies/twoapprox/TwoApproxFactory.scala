@@ -1,11 +1,11 @@
 package info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoapprox
 
-import info.gianlucacosta.graphsj.scenarios.tsp.{TspStrategy, TspStrategyFactory}
+import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspStrategy, TspStrategyFactory}
 
 class TwoApproxFactory extends TspStrategyFactory {
   override val name: String =
     TwoApprox.StrategyName
 
-  override def createStrategy(): TspStrategy =
-    new TwoApprox
+  override def createStrategy(startVertex: TspAlgorithm#V): TspStrategy =
+    new TwoApprox(startVertex)
 }

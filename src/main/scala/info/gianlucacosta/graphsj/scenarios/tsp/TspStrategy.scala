@@ -3,7 +3,7 @@ package info.gianlucacosta.graphsj.scenarios.tsp
 import info.gianlucacosta.eighthbridge.Graph
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 
-trait TspStrategy {
+abstract class TspStrategy(protected val startVertex: TspAlgorithm#V) {
   final type V =
     TspAlgorithm#V
 
@@ -13,7 +13,7 @@ trait TspStrategy {
   final type G =
     Graph[V, L]
 
-  def handleInit(graph: G, console: OutputConsole, startVertex: V): TspAlgorithm#Outcome
+  def handleInit(graph: G, console: OutputConsole): TspAlgorithm#Outcome
 
   def handleMainStep(stepIndex: Int, graph: G, console: OutputConsole): TspAlgorithm#Outcome
 
