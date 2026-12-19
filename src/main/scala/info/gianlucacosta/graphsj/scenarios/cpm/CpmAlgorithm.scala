@@ -1,19 +1,12 @@
 package info.gianlucacosta.graphsj.scenarios.cpm
 
 import info.gianlucacosta.eighthbridge.facets.Weight
-import info.gianlucacosta.graphsj.sdk.classic.design.ClassicDesignVertex
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicDirectedAlgorithm, GoOn, Succeed}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, GoOn, Succeed}
 import info.gianlucacosta.helios.maths.DoubleUtils._
 
 class CpmAlgorithm(verbose: Boolean)
-  extends ClassicDirectedAlgorithm(verbose)
+  extends ClassicAlgorithm(verbose)
 {
-  override type DesignV =
-    ClassicDesignVertex
-
-  override type DesignL =
-    CpmDesignArc
-
   override type V =
     CpmRuntimeVertex
 
@@ -48,12 +41,6 @@ class CpmAlgorithm(verbose: Boolean)
 
   def getActivityStats(link: L): Option[ActivityStats] =
     activityStatsByLink.get(link)
-
-  override protected def createRuntimeVertex(designVertex: DesignV): V =
-    new CpmRuntimeVertex(this)
-
-  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
-    new CpmRuntimeArc(this)
 
   override protected def checkRequirements(): Unit = {
     super.checkRequirements()

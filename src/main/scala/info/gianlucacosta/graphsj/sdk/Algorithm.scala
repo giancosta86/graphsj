@@ -1,6 +1,7 @@
 package info.gianlucacosta.graphsj.sdk
 
-import info.gianlucacosta.eighthbridge.fx.VisualGraph
+import info.gianlucacosta.eighthbridge.Graph
+import info.gianlucacosta.eighthbridge.fx.{VisualLink, VisualVertex}
 
 import scala.annotation.tailrec
 
@@ -8,6 +9,15 @@ import scala.annotation.tailrec
  * Interactive lightweight algorithm, based on the VisualGraph drawn by the user
  */
 trait Algorithm {
+  type V <:
+    VisualVertex
+
+  type L <:
+    VisualLink
+
+  final type G =
+    Graph[V, L]
+
   /**
    * Executes a step of the algorithm.
    *
@@ -29,9 +39,9 @@ trait Algorithm {
    */
   def runStep(
                stepIndex: Int,
-               graph: VisualGraph,
+               graph: G,
                console: OutputConsole
-             ): (VisualGraph, Boolean)
+             ): (G, Boolean)
 
 
   /**
@@ -41,13 +51,12 @@ trait Algorithm {
    * @param console The output console
    * @return The graph returned by the last algorithm iteration
    */
-  final def fullRun(graph: VisualGraph, console: OutputConsole): VisualGraph = {
+  final def fullRun(graph: G, console: OutputConsole): G = {
     fullRun(0, graph, console)._1
   }
 
-
   @tailrec
-  private def fullRun(stepIndex: Int, graph: VisualGraph, console: OutputConsole): (VisualGraph, Boolean) = {
+  private def fullRun(stepIndex: Int, graph: G, console: OutputConsole): (G, Boolean) = {
     val (newGraph, theAlgorithmContinues) =
       runStep(stepIndex, graph, console)
 

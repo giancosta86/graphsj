@@ -1,6 +1,7 @@
 package info.gianlucacosta.graphsj.sdk
 
-import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, VisualGraph}
+import info.gianlucacosta.eighthbridge.Graph
+import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, VisualLink, VisualVertex}
 
 /**
  * A descriptor for an interactive problem that can be plugged into the application.
@@ -12,6 +13,18 @@ import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, VisualGraph}
  *
  */
 trait Scenario {
+  type TDesignVertex <:
+    VisualVertex
+
+  type TDesignLink <:
+    VisualLink
+
+  final type TDesignGraph =
+    Graph[TDesignVertex, TDesignLink]
+
+  type TAlgorithm <:
+    Algorithm
+
   /**
    * Scenario name, as shown in the "Scenario name" dialog. Can be different from the name
    * provided by the related ScenarioFactory.
@@ -33,14 +46,14 @@ trait Scenario {
    *
    * @param designGraph The design graph
    */
-  def showSettings(designGraph: VisualGraph): Option[VisualGraph]
+  def showSettings(designGraph: TDesignGraph): Option[TDesignGraph]
 
   /**
    * Creates the design graph, which must be a VisualGraph.
    *
    * @return The graph interactively changed by the user at design time  (=> when not running the algorithm)
    */
-  def createDesignGraph(): VisualGraph
+  def createDesignGraph(): TDesignGraph
 
   /**
    * Creates the GraphCanvas controller to be used at design time.
@@ -76,7 +89,9 @@ trait Scenario {
    *
    * @return The algorithm instance for a single execution
    */
-  def createAlgorithm(): Algorithm
+  def createAlgorithm(): TAlgorithm
+
+  def createRuntimeGraph(designGraph: TDesignGraph, algorithm: TAlgorithm): TAlgorithm#G
 
   /**
    * Returns a list of CSS stylesheets to be added to the scene when loading the scenario.

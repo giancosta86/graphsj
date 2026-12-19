@@ -2,7 +2,7 @@ package info.gianlucacosta.graphsj
 
 import info.gianlucacosta.graphsj.windows.main.MainWindowController
 import info.gianlucacosta.helios.desktop.DesktopUtils
-import info.gianlucacosta.helios.fx.app.{AppInfo, AppBase, AppMain, SplashStage}
+import info.gianlucacosta.helios.fx.app.{AppBase, AppInfo, AppMain, SplashStage}
 import javafx.fxml.FXMLLoader
 import javafx.stage.Stage
 import scalafx.application.Platform

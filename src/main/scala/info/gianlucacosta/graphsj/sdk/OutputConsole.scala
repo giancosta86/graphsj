@@ -1,7 +1,7 @@
 package info.gianlucacosta.graphsj.sdk
 
-import info.gianlucacosta.helios.maths.DoubleUtils._
 import info.gianlucacosta.helios.collections.CollectionsSmartFormat._
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 /**
  * Text output console

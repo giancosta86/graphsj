@@ -1,7 +1,8 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
-import info.gianlucacosta.eighthbridge.fx.{GraphCanvasController, DefaultStyles, VisualGraph}
+import info.gianlucacosta.eighthbridge.fx.{DefaultStyles, GraphCanvasController}
 import info.gianlucacosta.graphsj.sdk.Scenario
+import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignLink, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeController
 import info.gianlucacosta.helios.desktop.DesktopUtils
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
@@ -15,6 +16,12 @@ object ClassicScenario {
 }
 
 abstract class ClassicScenario extends Scenario {
+  override type TDesignVertex <:
+    ClassicDesignVertex
+
+  override type TDesignLink <:
+    ClassicDesignLink
+
   protected var verbose: Boolean =
     true
 
@@ -30,7 +37,7 @@ abstract class ClassicScenario extends Scenario {
   }
 
   //TODO! What if I wanted to adjust GraphCanvas after setting the options?
-  override def showSettings(designGraph: VisualGraph): Option[VisualGraph] = {
+  override def showSettings(designGraph: TDesignGraph): Option[TDesignGraph] = {
     InputDialogs
       .askYesNoCancel(
         message=

@@ -4,9 +4,9 @@ import info.gianlucacosta.eighthbridge.fx.{GraphCanvas, VisualGraph}
 import info.gianlucacosta.graphsj.sdk.ouputconsoles.TextAreaOutputConsole
 import info.gianlucacosta.graphsj.sdk.{Algorithm, OutputConsole}
 import info.gianlucacosta.graphsj.{App, ScenarioRepository}
-import info.gianlucacosta.helios.fx.app.AppInfo
 import info.gianlucacosta.helios.desktop.DesktopUtils
 import info.gianlucacosta.helios.fx.Includes._
+import info.gianlucacosta.helios.fx.app.AppInfo
 import info.gianlucacosta.helios.fx.dialogs.about.AboutBox
 import info.gianlucacosta.helios.fx.dialogs.{Alerts, InputDialogs}
 import javafx.beans.Observable
@@ -500,7 +500,7 @@ class MainWindowController {
 
 
   def showScenarioSettings(): Unit = {
-    workspace.scenario().get.showSettings(designGraph).foreach(newGraph =>
+    workspace.scenario().get.showSettings(designGraph.downcast).foreach(newGraph =>
       workspace.designCanvas() = Some(
         new GraphCanvas {
           controller() =
@@ -520,6 +520,15 @@ class MainWindowController {
   def run(): Unit = {
     runState() =
       InFullRun
+
+    val scenario =
+      workspace.scenario().get
+
+    runtimeGraph =
+      scenario.createRuntimeGraph(
+        designGraph.downcast,
+        algorithm.asInstanceOf[scenario.TAlgorithm]
+      )
 
     var executedSteps =
       0
@@ -548,8 +557,19 @@ class MainWindowController {
 
 
   def runStep(): Unit = {
-    runState() =
-      InStepRun
+    if (runState() != InStepRun) {
+      runState() =
+        InStepRun
+
+      val scenario =
+        workspace.scenario().get
+
+      runtimeGraph =
+        scenario.createRuntimeGraph(
+          designGraph.downcast,
+          algorithm.asInstanceOf[scenario.TAlgorithm]
+        )
+    }
 
     internalRunStep()
   }
@@ -558,7 +578,7 @@ class MainWindowController {
   private def internalRunStep(): Boolean = {
     try {
       val (newGraph, canProceed) =
-        algorithm.runStep(stepIndex, runtimeGraph, outputConsole)
+        algorithm.runStep(stepIndex, runtimeGraph.downcast, outputConsole)
 
       require(newGraph != null)
 

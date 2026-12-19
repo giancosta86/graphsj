@@ -2,18 +2,11 @@ package info.gianlucacosta.graphsj.scenarios.fordfulkerson
 
 import info.gianlucacosta.eighthbridge.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicDirectedAlgorithm, ClassicWeightedLink, GoOn, Succeed}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicWeightedLink, GoOn, Succeed}
 
 class FordFulkersonAlgorithm(verbose: Boolean)
-  extends ClassicDirectedAlgorithm(verbose) {
-  override type DesignV =
-    ClassicDesignVertex
-
-  override type DesignL =
-    ClassicDesignArc with ClassicWeightedLink
-
+  extends ClassicAlgorithm(verbose) {
   override type V =
     FordFulkersonRuntimeVertex
 
@@ -78,12 +71,6 @@ class FordFulkersonAlgorithm(verbose: Boolean)
       .toList
       .map(_.capacity)
       .sum
-
-  override protected def createRuntimeVertex(designVertex: DesignV): V =
-    new FordFulkersonRuntimeVertex(this)
-
-  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
-    new ClassicRuntimeArc(this) with ClassicWeightedLink
 
   override protected def handleInit(): Outcome = {
     askForStartAndStopVertex().mapToOutcome {

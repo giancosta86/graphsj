@@ -3,8 +3,8 @@ package info.gianlucacosta.graphsj.scenarios.tsp.strategies.twoopt
 import info.gianlucacosta.graphsj.scenarios.tsp.{TspAlgorithm, TspRuntimeEdge, TspRuntimeVertex, TspStrategy}
 import info.gianlucacosta.graphsj.sdk.OutputConsole
 import info.gianlucacosta.graphsj.sdk.classic.{GoOn, Succeed}
-import info.gianlucacosta.helios.maths.DoubleUtils._
 import info.gianlucacosta.helios.collections.CollectionsSmartFormat._
+import info.gianlucacosta.helios.maths.DoubleUtils._
 
 object TwoOpt {
   val StrategyName: String =

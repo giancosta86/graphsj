@@ -1,31 +1,15 @@
 package info.gianlucacosta.graphsj.sdk.classic
 
-import info.gianlucacosta.eighthbridge.{DirectedGraph, Graph, UndirectedGraph}
-import info.gianlucacosta.eighthbridge.fx.VisualGraph
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignLink, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.{ClassicRuntimeLink, ClassicRuntimeVertex}
-import info.gianlucacosta.graphsj.sdk.ouputconsoles.BufferedOutputConsole
 import info.gianlucacosta.graphsj.sdk.{Algorithm, OutputConsole}
 import info.gianlucacosta.helios.fx.dialogs.{Alerts, InputDialogs}
 
 abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorithm {
-  type DesignV <:
-    ClassicDesignVertex
-
-  type DesignL <:
-    ClassicDesignLink
-
-  final type DesignG =
-    Graph[DesignV, DesignL]
-
-  type V <:
+  override type V <:
     ClassicRuntimeVertex
 
-  type L <:
+  override type L <:
     ClassicRuntimeLink
-
-  final type G =
-    Graph[V, L]
 
   final type Outcome =
     ClassicAlgorithmStepOutcome[V, L]
@@ -75,9 +59,12 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
   protected def console: OutputConsole =
     _console
 
-  override def runStep(stepIndex: Int, graph: VisualGraph, console: OutputConsole): (VisualGraph, Boolean) = {
+  override def runStep(stepIndex: Int, graph: G, console: OutputConsole): (G, Boolean) = {
     _stepIndex =
       stepIndex
+
+    _graph =
+      graph
 
     _console =
       console
@@ -86,9 +73,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
       val stepOutcome: Outcome =
         stepIndex match {
           case 0 =>
-            _graph =
-              createRuntimeGraph(graph.downcast)
-
             checkRequirements()
 
             handleInit()
@@ -138,24 +122,6 @@ abstract class ClassicAlgorithm(protected val verbose: Boolean) extends Algorith
         (_graph, false)
     }
   }
-
-  protected def createRuntimeGraph(designGraph: DesignG): G =
-    designGraph
-      .copyWithFacetsTo(
-        targetGraph =
-          createTargetGraph(designGraph),
-        targetVertexCreator =
-            createRuntimeVertex,
-        targetLinkCreator =
-            createRuntimeLink
-      )
-
-  //TODO! This should be clarified, while not clashing with the name above
-  protected def createTargetGraph(designGraph: DesignG): G
-
-  protected def createRuntimeVertex(designVertex: DesignV): V
-
-  protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L
 
   protected def checkRequirements(): Unit = {
     require(

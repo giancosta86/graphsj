@@ -3,16 +3,9 @@ package info.gianlucacosta.graphsj.scenarios.spp
 import info.gianlucacosta.eighthbridge.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic._
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeArc
 
-class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
-  override type DesignV =
-    ClassicDesignVertex
-
-  override type DesignL =
-    ClassicDesignArc with ClassicWeightedLink
-
+class SppAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type V =
     SppRuntimeVertex
 
@@ -39,12 +32,6 @@ class SppAlgorithm(verbose: Boolean) extends ClassicDirectedAlgorithm(verbose) {
 
   private var fringe: List[V] =
     Nil
-
-  override protected def createRuntimeVertex(designVertex: DesignV): V =
-    new SppRuntimeVertex(this)
-
-  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
-    new ClassicRuntimeArc(this) with ClassicWeightedLink
 
   override protected def handleInit(): Outcome =
     askForStartVertex()

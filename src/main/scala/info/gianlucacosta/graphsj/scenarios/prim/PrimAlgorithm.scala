@@ -3,18 +3,11 @@ package info.gianlucacosta.graphsj.scenarios.prim
 import info.gianlucacosta.eighthbridge.facets.Weight
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
 import info.gianlucacosta.graphsj.sdk.classic._
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignEdge, ClassicDesignVertex}
 import info.gianlucacosta.graphsj.sdk.classic.runtime.ClassicRuntimeEdge
 
 import scala.language.implicitConversions
 
-class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose) {
-  override type DesignV =
-    ClassicDesignVertex
-
-  override type DesignL =
-    ClassicDesignEdge with ClassicWeightedLink
-
+class PrimAlgorithm(verbose: Boolean) extends ClassicAlgorithm(verbose) {
   override type V =
     PrimRuntimeVertex
 
@@ -44,12 +37,6 @@ class PrimAlgorithm(verbose: Boolean) extends ClassicUndirectedAlgorithm(verbose
 
   def minDistanceFromTreeByVertex: Map[V, Weight] =
     _minDistanceFromTreeByVertex
-
-  override protected def createRuntimeVertex(designVertex: DesignV): V =
-    new PrimRuntimeVertex(this)
-
-  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
-    new ClassicRuntimeEdge(this) with ClassicWeightedLink
 
   override protected def handleInit(): Outcome =
     askForStartVertex()

@@ -1,20 +1,11 @@
 package info.gianlucacosta.graphsj.scenarios.hamilton
 
 import info.gianlucacosta.graphsj.sdk.classic.ClassicAlgorithmStepOutcome.OptionExtensions
-import info.gianlucacosta.graphsj.sdk.classic.design.{ClassicDesignArc, ClassicDesignVertex}
-import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, ClassicDirectedAlgorithm, Fail, GoOn, Succeed}
+import info.gianlucacosta.graphsj.sdk.classic.{ClassicAlgorithm, Fail, GoOn, Succeed}
 import info.gianlucacosta.helios.fx.dialogs.InputDialogs
 
-import scala.collection.mutable
-
 class HamiltonAlgorithm(verbose: Boolean)
-  extends ClassicDirectedAlgorithm(verbose) {
-  override type DesignV =
-    ClassicDesignVertex
-
-  override type DesignL =
-    ClassicDesignArc
-
+  extends ClassicAlgorithm(verbose) {
   override type V =
     HamiltonRuntimeVertex
 
@@ -79,12 +70,6 @@ class HamiltonAlgorithm(verbose: Boolean)
           )
       })
   }
-
-  override protected def createRuntimeVertex(designVertex: DesignV): V =
-    new HamiltonRuntimeVertex(this)
-
-  override protected def createRuntimeLink(firstAnchor: DesignV, secondAnchor: DesignV, designLink: DesignL): L =
-    new HamiltonRuntimeArc(this)
 
   override protected def checkRequirements(): Unit = {
     super.checkRequirements()

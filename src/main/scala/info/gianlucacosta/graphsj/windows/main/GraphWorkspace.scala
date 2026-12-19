@@ -7,9 +7,9 @@ import info.gianlucacosta.eighthbridge.fx.GraphCanvas
 import info.gianlucacosta.graphsj.sdk.Scenario
 import info.gianlucacosta.graphsj.{App, ScenarioRepository}
 import info.gianlucacosta.helios.desktop.DesktopUtils
+import info.gianlucacosta.helios.fx.app.AppInfo
 import info.gianlucacosta.helios.fx.dialogs.{Alerts, BusyDialog, InputDialogs}
 import info.gianlucacosta.helios.fx.workspace.Workspace
-import info.gianlucacosta.helios.fx.app.AppInfo
 import javafx.stage.Stage
 import scalafx.Includes._
 import scalafx.application.Platform
