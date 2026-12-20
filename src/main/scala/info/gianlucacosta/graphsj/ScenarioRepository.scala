@@ -9,8 +9,63 @@ import info.gianlucacosta.graphsj.scenarios.tsp.TspScenarioFactory
 import info.gianlucacosta.graphsj.sdk.ScenarioFactory
 
 import java.io.File
+import java.nio.file.{Files, Path}
+import scala.collection.JavaConversions._
 
-class ScenarioRepository(baseDirectory: File) {
+object ScenarioRepository {
+  private val PollInterval =
+    4000
+
+  def getJarFiles(baseDirectory: Path): Option[List[Path]] =
+    try {
+      Some(
+        Files
+          .list(baseDirectory)
+          .iterator()
+          .toList
+          .filter(_.endsWith(".jar"))
+      )
+    } catch {
+      case _: Exception =>
+        None
+    }
+}
+
+class ScenarioRepository(baseDirectory: Path) {
+  private var jarsInDirectory: List[Path] =
+    ScenarioRepository
+      .getJarFiles(baseDirectory)
+      .getOrElse(Nil)
+
+  new Thread {
+    setDaemon(true)
+
+    start()
+
+    override def run(): Unit = {
+      while (true) {
+        ScenarioRepository
+          .getJarFiles(baseDirectory)
+          .foreach(currentJarsInDirectory => {
+            if (currentJarsInDirectory != jarsInDirectory) {
+              jarsInDirectory =
+                currentJarsInDirectory
+
+              reloadJars()
+            }
+          })
+
+        Thread.sleep(
+          ScenarioRepository.PollInterval
+        )
+      }
+    }
+
+    private def reloadJars(): Unit = {
+
+    }
+  }
+
   //TODO!
   /*private val jarFiles: List[File] =
     if (baseDirectory.isDirectory)

@@ -264,8 +264,9 @@ private class GraphWorkspace
     App.ensureScenariosDirectory()
 
     try {
-      val existingScenariosJarFile =
+      val existingScenariosJarFile = {
         App.ScenariosDirectory
+          .toFile
           .listFiles()
           .find(file =>
             GraphWorkspace
@@ -273,6 +274,7 @@ private class GraphWorkspace
               .matcher(file.getName)
               .matches()
           )
+      }
 
 
       if (existingScenariosJarFile.nonEmpty) {
@@ -332,7 +334,8 @@ private class GraphWorkspace
 
         if (isScenariosJarAsset) {
           val targetFile =
-            new File(App.ScenariosDirectory, assetName)
+            App.ScenariosDirectory
+              .resolve(assetName)
 
           val sourceUrl =
             new URL(assetObject.getString("browser_download_url"))
@@ -341,7 +344,7 @@ private class GraphWorkspace
             sourceUrl.openStream()
 
           try {
-            Files.copy(sourceStream, targetFile.toPath)
+            Files.copy(sourceStream, targetFile)
           } finally {
             sourceStream.close()
           }

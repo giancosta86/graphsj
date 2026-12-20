@@ -11,6 +11,7 @@ import scalafx.scene.layout.BorderPane
 
 import java.io.File
 import java.net.URL
+import java.nio.file.{Files, Path}
 
 //TODO! The algorithm-termination button should have a green check - in lieu of the stop sign - when the solution is reached!
 object App extends AppMain[App](classOf[App]) {
@@ -31,18 +32,14 @@ object App extends AppMain[App](classOf[App]) {
   val DefaultExtension =
     s".gj${MajorVersion}${extensionSuffix}"
 
-  val ScenariosDirectory = new File(
-    DesktopUtils.homeDirectory.get,
-    s".${AppInfo.name}${MajorVersion}"
-  )
+  val ScenariosDirectory: Path =
+    DesktopUtils.homeDirectory.get
+      .resolve(
+        s".${AppInfo.name}${MajorVersion}"
+      )
 
   def ensureScenariosDirectory(): Unit = {
-    require(
-      ScenariosDirectory.isDirectory ||
-        ScenariosDirectory.mkdirs(),
-
-      "Cannot create the scenarios directory:\n'${ScenariosDirectory}'"
-    )
+    Files.createDirectories(ScenariosDirectory)
   }
 }
 
@@ -65,10 +62,6 @@ class App extends AppBase(AppInfo) {
       new ScenarioRepository(App.ScenariosDirectory)
 
     mainWindowController.setup(primaryStage, appInfo, scenarioRepository)
-
-    new ScenariosDirectoryWatcher(mainWindowController, App.ScenariosDirectory.toPath) {
-      start()
-    }
 
     val scene = new Scene {
       root =
