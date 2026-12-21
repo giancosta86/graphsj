@@ -59,7 +59,7 @@ class App extends AppBase(AppInfo) {
       loader.getController.asInstanceOf[MainWindowController]
 
     val scenarioRepository =
-      new ScenarioRepository(App.ScenariosDirectory)
+      new ScenarioFactoryRepository(App.ScenariosDirectory)
 
     mainWindowController.setup(primaryStage, appInfo, scenarioRepository)
 

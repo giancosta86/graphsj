@@ -19,7 +19,7 @@ import java.nio.file.{Files, Path}
 import java.time.Duration
 import scala.collection.JavaConversions._
 
-class ScenarioRepository(directory: Path) {
+class ScenarioFactoryRepository(directory: Path) {
   private val scenarioDirectory =
     new ServiceDirectory[ScenarioFactory](
       serviceRootClass =

@@ -5,7 +5,7 @@ import com.thoughtworks.xstream.converters.ConversionException
 import com.thoughtworks.xstream.io.xml.StaxDriver
 import info.gianlucacosta.eighthbridge.fx.GraphCanvas
 import info.gianlucacosta.graphsj.sdk.Scenario
-import info.gianlucacosta.graphsj.{App, ScenarioRepository}
+import info.gianlucacosta.graphsj.{App, ScenarioFactoryRepository}
 import info.gianlucacosta.helios.desktop.DesktopUtils
 import info.gianlucacosta.helios.fx.app.AppInfo
 import info.gianlucacosta.helios.fx.dialogs.{Alerts, BusyDialog, InputDialogs}
@@ -41,24 +41,24 @@ private class GraphWorkspace
 (
   appInfo: AppInfo,
   stage: Stage,
-  initialScenarioRepository: ScenarioRepository,
+  initialScenarioFactoryRepository: ScenarioFactoryRepository,
   documentFileChooser: FileChooser
 ) extends Workspace(stage, documentFileChooser) {
   private val scenarioRepositoryLock =
     new Object
 
-  private var _scenarioRepository: ScenarioRepository = _
+  private var _scenarioFactoryRepository: ScenarioFactoryRepository = _
   private var xstream: XStream = _
 
-  def scenarioRepository: ScenarioRepository = {
+  def scenarioRepository: ScenarioFactoryRepository = {
     scenarioRepositoryLock.synchronized {
-      _scenarioRepository
+      _scenarioFactoryRepository
     }
   }
 
-  def scenarioRepository_=(newValue: ScenarioRepository): Unit = {
+  def scenarioRepository_=(newValue: ScenarioFactoryRepository): Unit = {
     scenarioRepositoryLock.synchronized {
-      _scenarioRepository =
+      _scenarioFactoryRepository =
         newValue
 
       xstream =
@@ -69,7 +69,7 @@ private class GraphWorkspace
   }
 
   scenarioRepository =
-    initialScenarioRepository
+    initialScenarioFactoryRepository
 
   val scenario =
     ObjectProperty[Option[Scenario]](None)

@@ -3,7 +3,7 @@ package info.gianlucacosta.graphsj.windows.main
 import info.gianlucacosta.eighthbridge.fx.{GraphCanvas, VisualGraph}
 import info.gianlucacosta.graphsj.sdk.ouputconsoles.TextAreaOutputConsole
 import info.gianlucacosta.graphsj.sdk.{Algorithm, OutputConsole}
-import info.gianlucacosta.graphsj.{App, ScenarioRepository}
+import info.gianlucacosta.graphsj.{App, ScenarioFactoryRepository}
 import info.gianlucacosta.helios.desktop.DesktopUtils
 import info.gianlucacosta.helios.fx.Includes._
 import info.gianlucacosta.helios.fx.app.AppInfo
@@ -44,15 +44,15 @@ class MainWindowController {
   private var appInfo: AppInfo = _
   private var workspace: GraphWorkspace = _
 
-  def scenarioRepository: ScenarioRepository =
+  def scenarioRepository: ScenarioFactoryRepository =
     workspace.scenarioRepository
 
 
-  def scenarioRepository_=(newValue: ScenarioRepository): Unit =
+  def scenarioRepository_=(newValue: ScenarioFactoryRepository): Unit =
     workspace.scenarioRepository = newValue
 
 
-  def setup(stage: Stage, appInfo: AppInfo, scenarioRepository: ScenarioRepository): Unit = {
+  def setup(stage: Stage, appInfo: AppInfo, scenarioFactoryRepository: ScenarioFactoryRepository): Unit = {
     this.stage =
       stage
 
@@ -80,7 +80,7 @@ class MainWindowController {
     }
 
     workspace =
-      new GraphWorkspace(appInfo, stage, scenarioRepository, scenarioFileChooser) {
+      new GraphWorkspace(appInfo, stage, scenarioFactoryRepository, scenarioFileChooser) {
         bindEvents()
 
         designCanvas.onInvalidate {
