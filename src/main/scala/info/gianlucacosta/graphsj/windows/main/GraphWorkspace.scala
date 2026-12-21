@@ -63,7 +63,7 @@ private class GraphWorkspace
 
       xstream =
         new XStream(new StaxDriver) {
-          setClassLoader(newValue.scenariosClassLoader)
+          setClassLoader(newValue.classLoader)
         }
     }
   }
