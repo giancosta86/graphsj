@@ -5,10 +5,10 @@ import info.gianlucacosta.graphsj.sdk.ouputconsoles.TextAreaOutputConsole
 import info.gianlucacosta.graphsj.sdk.{Algorithm, OutputConsole}
 import info.gianlucacosta.graphsj.{App, ScenarioFactoryRepository}
 import info.gianlucacosta.helios.desktop.DesktopUtils
-import info.gianlucacosta.helios.fx.Includes._
 import info.gianlucacosta.helios.fx.app.AppInfo
 import info.gianlucacosta.helios.fx.dialogs.about.AboutBox
 import info.gianlucacosta.helios.fx.dialogs.{Alerts, InputDialogs}
+import info.gianlucacosta.helios.fx.stage.FileChooserOps.FileChooserExtensions
 import javafx.beans.Observable
 import javafx.beans.binding.Bindings
 import javafx.event.EventHandler

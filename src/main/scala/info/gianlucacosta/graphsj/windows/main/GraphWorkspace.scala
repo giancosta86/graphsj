@@ -138,7 +138,10 @@ private class GraphWorkspace
     val scenarioFactoryOption =
       InputDialogs.askForItem(
         "Scenario:",
-        scenarioRepository.scenarioFactories,
+        scenarioRepository
+          .scenarioFactories
+          .toList
+          .sortBy(_.scenarioName),
         header = "New scenario..."
       )
 

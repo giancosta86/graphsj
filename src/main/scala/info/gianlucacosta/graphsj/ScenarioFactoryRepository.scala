@@ -8,7 +8,7 @@ import java.time.Duration
 
 class ScenarioFactoryRepository(directory: Path) {
   private val scenarioDirectory =
-    new ServiceDirectory[ScenarioFactory](
+    new ServiceDirectory(
       directory =
         directory,
       pollInterval =
@@ -18,6 +18,6 @@ class ScenarioFactoryRepository(directory: Path) {
   def classLoader: ClassLoader =
     scenarioDirectory.classLoader
 
-  def scenarioFactories: Seq[ScenarioFactory] =
-    scenarioDirectory.services
+  def scenarioFactories: Set[ScenarioFactory] =
+    scenarioDirectory.servicesOfType[ScenarioFactory]
 }
