@@ -9,7 +9,6 @@ import scalafx.application.Platform
 import scalafx.scene.Scene
 import scalafx.scene.layout.BorderPane
 
-import java.io.File
 import java.net.URL
 import java.nio.file.{Files, Path}
 

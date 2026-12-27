@@ -18,9 +18,9 @@ import scalafx.scene.control.Alert.AlertType
 import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.stage.FileChooser
 
-import java.io._
+import java.io.{FileInputStream, FileOutputStream, InputStreamReader, OutputStreamWriter}
 import java.net.URL
-import java.nio.file.Files
+import java.nio.file.{Files, Path}
 import java.util.regex.Pattern
 import javax.json.{Json, JsonObject}
 import scala.collection.JavaConversions._
@@ -176,11 +176,11 @@ private class GraphWorkspace
     })
   }
 
-  override protected def doOpen(sourceFile: File): Boolean = {
+  override protected def doOpen(sourceFile: Path): Boolean = {
     try {
       val sourceReader =
         new InputStreamReader(
-          new FileInputStream(sourceFile),
+          new FileInputStream(sourceFile.toFile),
           "UTF-8"
         )
 
@@ -239,7 +239,7 @@ private class GraphWorkspace
     true
   }
 
-  override protected def doSave(targetFile: File): Boolean = {
+  override protected def doSave(targetFile: Path): Boolean = {
     val document =
       GraphDocument(
         scenario().get,
@@ -248,7 +248,7 @@ private class GraphWorkspace
 
     val targetWriter =
       new OutputStreamWriter(
-        new FileOutputStream(targetFile),
+        new FileOutputStream(targetFile.toFile),
         "UTF-8"
       )
 

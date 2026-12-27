@@ -113,8 +113,8 @@ class MainWindowController {
         String.format("%s%s%s",
           appInfo.name,
 
-          workspace.documentFileOption.get.map(
-            file => " - " + file.getName
+          workspace.documentFileOption.get.map(path =>
+            s" - ${path.getFileName}"
           ).getOrElse(
             ""
           ),
@@ -436,7 +436,7 @@ class MainWindowController {
       ImageIO.write(
         SwingFXUtils.fromFXImage(image, null),
         "png",
-        imageFile
+        imageFile.toFile
       )
 
       Alerts.showInfo("Graph exported successfully.")
@@ -472,7 +472,7 @@ class MainWindowController {
 
     try {
       Files.write(
-        chosenFile.toPath,
+        chosenFile,
         consoleArea.getText().getBytes(Charset.forName("utf-8"))
       )
     } catch {
